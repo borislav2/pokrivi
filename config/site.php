@@ -10,6 +10,27 @@ return [
     'phone_href' => '+359879189217',
     'email' => 'stoyan4619@gmail.com',
 
+    // Canonical host handling (see App\Support\Canonical and CanonicalRedirect).
+    // The canonical origin itself comes from APP_URL; these settings only say
+    // which hostnames may be redirected to it. Unknown hosts are never redirected.
+    'canonical_host' => 'pokrivi-burgas.eu',
+    'redirect_hosts' => ['pokrivi.online', 'www.pokrivi.online', 'www.pokrivi-burgas.eu'],
+    // Force APP_URL for generated URLs and enable host redirects. On by default
+    // only in production, so local development keeps working on any host/port.
+    'force_canonical' => (bool) env('FORCE_CANONICAL_URLS', env('APP_ENV') === 'production'),
+
+    // Permanent path redirects (old/duplicate URL => preferred URL).
+    'path_redirects' => [
+        '/za-nas' => '/about',
+        '/kontakti' => '/contact',
+        '/uslugi/iglyazhdane-na-konstrukcii' => '/uslugi/izgrajdane-na-konstrukcii',
+    ],
+
+    // Optional accurate modification dates for the sitemap, keyed by path
+    // (e.g. '/galeria' => '2026-11-24'). Left empty on purpose: a wrong lastmod
+    // is worse than none, so the sitemap omits it unless a date is listed here.
+    'lastmod' => [],
+
     'services' => [
         'smyana-na-keremidi' => [
             'title' => 'Смяна на керемиди',

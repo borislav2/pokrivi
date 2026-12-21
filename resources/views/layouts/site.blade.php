@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+        <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
         <meta name="description" content="@yield('meta_description', 'Професионални покривни услуги в Бургас – смяна на керемиди, метални покриви, хидроизолация, веранди, навеси и улуци. Безплатна консултация и оферта.')">
         <meta name="theme-color" content="#c4501d">
         <meta property="og:title" content="@yield('title', 'Покривни услуги Бургас')">
@@ -11,9 +11,9 @@
         <meta property="og:type" content="website">
         <meta property="og:locale" content="bg_BG">
         <meta property="og:site_name" content="{{ config('site.name') }}">
-        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:url" content="{{ $canonicalUrl }}">
         <meta property="og:image" content="@yield('og_image', asset('images/hero.jpg'))">
-        <link rel="canonical" href="{{ url()->current() }}">
+        <link rel="canonical" href="{{ $canonicalUrl }}">
         <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
         <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
         <link rel="apple-touch-icon" href="{{ asset('images/logo-mark.png') }}">
@@ -30,19 +30,7 @@
             </style>
         @endif
 
-        <script type="application/ld+json">
-            {!! json_encode([
-                '@context' => 'https://schema.org',
-                '@type' => 'RoofingContractor',
-                'name' => config('site.name'),
-                'url' => url('/'),
-                'image' => asset('images/hero.jpg'),
-                'telephone' => config('site.phone_href'),
-                'email' => config('site.email'),
-                'areaServed' => config('site.city'),
-                'address' => ['@type' => 'PostalAddress', 'addressLocality' => config('site.city'), 'addressCountry' => 'BG'],
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
-        </script>
+        <script type="application/ld+json">{!! $jsonLd !!}</script>
         @stack('head')
     </head>
     <body class="pb-16 md:pb-0">

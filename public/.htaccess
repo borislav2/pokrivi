@@ -5,6 +5,56 @@
 
     RewriteEngine On
 
+    # ------------------------------------------------------------------
+    # Canonical host / scheme / duplicate-path normalisation (301, one hop)
+    #
+    # Preferred origin: https://pokrivi-burgas.eu
+    # Only GET/HEAD requests for the explicitly listed production hostnames
+    # are touched, so localhost, IPs and other hosts behave as before.
+    # Keep in sync with config/site.php (canonical_host, redirect_hosts,
+    # path_redirects) and deploy/apache/pokrivi.conf.example.
+    # THE_REQUEST (the original request line) is used for /index.php so the
+    # internal rewrite to index.php below can never trigger a loop.
+    # ------------------------------------------------------------------
+
+    # Mark requests for production hostnames (any scheme).
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{HTTP_HOST} ^(www\.)?(pokrivi\.online|pokrivi-burgas\.eu)(:[0-9]+)?$ [NC]
+    RewriteRule ^ - [E=POKRIVI_PROD:1]
+
+    # Duplicate aliases -> preferred URLs (straight to the canonical origin).
+    RewriteCond %{ENV:POKRIVI_PROD} =1
+    RewriteRule ^za-nas/*$ https://pokrivi-burgas.eu/about [R=301,L]
+
+    RewriteCond %{ENV:POKRIVI_PROD} =1
+    RewriteRule ^kontakti/*$ https://pokrivi-burgas.eu/contact [R=301,L]
+
+    RewriteCond %{ENV:POKRIVI_PROD} =1
+    RewriteRule ^uslugi/iglyazhdane-na-konstrukcii/*$ https://pokrivi-burgas.eu/uslugi/izgrajdane-na-konstrukcii [R=301,L]
+
+    # /index.php and /index.php/{path} -> / and /{path}
+    RewriteCond %{ENV:POKRIVI_PROD} =1
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s/index\.php(?:/([^\s?]*?)/*)?(?:\?\S*)?\sHTTP/
+    RewriteRule ^ https://pokrivi-burgas.eu/%1 [R=301,L,NE]
+
+    # Non-canonical hostnames (any scheme), or the canonical host over plain HTTP.
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{HTTP_HOST} ^(www\.pokrivi\.online|pokrivi\.online|www\.pokrivi-burgas\.eu)(:[0-9]+)?$ [NC]
+    RewriteRule ^ - [E=POKRIVI_CANON:1]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{HTTP_HOST} ^pokrivi-burgas\.eu(:[0-9]+)?$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ - [E=POKRIVI_CANON:1]
+
+    # Drop a trailing slash in the same hop (unless it is a real directory).
+    RewriteCond %{ENV:POKRIVI_CANON} =1
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.+?)/+$ https://pokrivi-burgas.eu/$1 [R=301,L]
+
+    RewriteCond %{ENV:POKRIVI_CANON} =1
+    RewriteRule ^(.*)$ https://pokrivi-burgas.eu/$1 [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
