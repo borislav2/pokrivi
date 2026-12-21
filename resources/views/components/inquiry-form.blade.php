@@ -98,7 +98,7 @@
             <label class="flex items-start gap-3 text-sm">
                 <input type="checkbox" name="consent" value="1" required @checked(old('consent')) class="mt-1 h-5 w-5 shrink-0 accent-[#c43d27]">
                 <span>Съгласен/на съм да обработите данните и снимките ми, за да се свържете с мен във връзка с това запитване.
-                    @if (config('inquiries.privacy_url'))<a href="{{ config('inquiries.privacy_url') }}" class="font-bold text-brand underline" target="_blank" rel="noopener">Повече информация</a>@endif
+                    <a href="{{ config('inquiries.privacy_url') ?: route('privacy') }}" class="font-bold text-brand underline" target="_blank" rel="noopener">Политика за поверителност</a>
                 </span>
             </label>
             @error('consent')<p class="mt-1 text-sm font-bold text-red-700">{{ $message }}</p>@enderror

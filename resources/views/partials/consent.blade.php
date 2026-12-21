@@ -2,7 +2,7 @@
 @if ($analyticsOn)
     <div id="consent-banner" class="fixed inset-x-3 bottom-[5rem] z-[55] hidden max-h-[80dvh] overflow-y-auto rounded-xl border border-line bg-white p-5 shadow-lift md:inset-x-auto md:bottom-4 md:left-4 md:max-w-md" role="dialog" aria-modal="false" aria-labelledby="consent-title">
         <h2 id="consent-title" class="text-base font-extrabold">Бисквитки и статистика</h2>
-        <p class="mt-2 text-sm leading-relaxed text-muted">Използваме необходими бисквитки за работата на сайта. С вашето съгласие ползваме и статистика, за да разбираме как се използва сайтът. Можете да откажете или да промените избора си по всяко време.</p>
+        <p class="mt-2 text-sm leading-relaxed text-muted">Използваме необходими бисквитки за работата на сайта. С вашето съгласие ползваме и статистика, за да разбираме как се използва сайтът. Можете да откажете или да промените избора си по всяко време. <a href="{{ route('cookies') }}" class="font-bold text-navy underline">Бисквитки</a> · <a href="{{ route('privacy') }}" class="font-bold text-navy underline">Поверителност</a></p>
 
         <div id="consent-settings" class="mt-4 hidden space-y-3 border-t border-line pt-4 text-sm">
             <label class="flex items-start gap-3 opacity-70">

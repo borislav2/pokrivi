@@ -30,9 +30,9 @@ MAIL_HOST=...  MAIL_PORT=587  MAIL_USERNAME=...  MAIL_PASSWORD=...  MAIL_SCHEME=
 MAIL_FROM_ADDRESS=zapitvania@pokrivi-burgas.eu
 MAIL_FROM_NAME="Покриви Бургас"
 
-# Аналитика (празно = изключена)
-GTM_ID=
-GA4_MEASUREMENT_ID=
+# Аналитика: Google Analytics се управлява изцяло през GTM (виж docs/GTM_SETUP_BG.md)
+GTM_ID=GTM-KTBCZ9KV
+GA4_MEASUREMENT_ID=            # ОСТАВЕТЕ ПРАЗНО – GA4 (G-J9N9DSD24E) е вътре в GTM контейнера
 
 # Непотвърдени твърдения – оставете false, докато собственикът не ги потвърди
 CLAIM_FREE_INSPECTION=false
@@ -87,7 +87,7 @@ php artisan inquiries:check
 Връщане назад: `INQUIRY_FORM_ENABLED=false` + `config:cache`.
 
 ## 8. Аналитика (по желание, след политика за поверителност)
-Попълнете `GTM_ID`, `config:cache`, после тествайте с GTM Preview – виж `docs/TRACKING.md`. До тогава няма банер и няма проследяване.
+Контейнерът се импортира и тества по `docs/GTM_SETUP_BG.md`; след това `GTM_ID=GTM-KTBCZ9KV` + `config:cache`. До публикуване на политиките (`/poveritelnost`, `/biskvitki`) и потвърждение от собственика не включвайте.
 
 ## 9. След деплой
 ```bash

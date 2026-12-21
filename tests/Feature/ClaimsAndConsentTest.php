@@ -71,11 +71,19 @@ it('renders the consent banner (denied by default) but no Google script when an 
 });
 
 it('ignores malformed analytics IDs read from the environment', function () {
-    putenv("GTM_ID=GTM-X');alert(1)//");
-    putenv('GA4_MEASUREMENT_ID=<script>');
+    $keys = ['GTM_ID' => "GTM-X');alert(1)//", 'GA4_MEASUREMENT_ID' => '<script>'];
+    $old = [];
+    foreach ($keys as $k => $v) {
+        $old[$k] = [$_ENV[$k] ?? null, $_SERVER[$k] ?? null];
+        putenv("$k=$v");
+        $_ENV[$k] = $_SERVER[$k] = $v;
+    }
     $cfg = require config_path('analytics.php');
-    putenv('GTM_ID');
-    putenv('GA4_MEASUREMENT_ID');
+    foreach ($keys as $k => $v) {
+        putenv($k);
+        $old[$k][0] === null ? ($_ENV[$k] = '') : ($_ENV[$k] = $old[$k][0]);
+        $old[$k][1] === null ? ($_SERVER[$k] = '') : ($_SERVER[$k] = $old[$k][1]);
+    }
 
     expect($cfg['gtm_id'])->toBeNull()->and($cfg['ga4_id'])->toBeNull();
 });

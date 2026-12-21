@@ -13,6 +13,8 @@ Route::get('/', function () {
 Route::view('/about', 'about')->name('about');
 Route::view('/contact', 'contact')->name('contact');
 Route::view('/galeria', 'gallery')->name('gallery');
+Route::view('/poveritelnost', 'legal.privacy')->name('privacy');
+Route::view('/biskvitki', 'legal.cookies')->name('cookies');
 
 Route::get('/uslugi', function () {
     return view('services.index', ['services' => config('site.services')]);

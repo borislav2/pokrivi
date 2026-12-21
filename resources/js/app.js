@@ -64,7 +64,12 @@
         var mk = consent.marketing ? 'granted' : 'denied';
         g('consent', 'update', { analytics_storage: an, ad_storage: mk, ad_user_data: mk, ad_personalization: mk });
         if (cfg.ga4) { window['ga-disable-' + cfg.ga4] = !consent.analytics; }
-        if (consent.analytics || consent.marketing) { loadTags(); } else if (loaded) { clearGoogleCookies(); }
+        if (consent.analytics || consent.marketing) { loadTags(); }
+        else if (loaded) {
+            // Withdrawn after the tag was loaded: remove Google cookies and reload so the tag is no longer in the page.
+            clearGoogleCookies();
+            window.setTimeout(function () { window.location.reload(); }, 150);
+        }
     }
 
     function track(name, params) {

@@ -172,9 +172,13 @@
             <div class="border-t border-white/10">
                 <div class="wrap flex flex-col items-center justify-between gap-2 py-6 text-sm text-slate-400 md:flex-row">
                     <p>© {{ date('Y') }} {{ config('site.name') }}. Всички права запазени.</p>
+                    <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1" aria-label="Правна информация">
+                        <a href="{{ route('privacy') }}" class="font-bold text-slate-200 underline underline-offset-4 transition hover:text-white">Поверителност</a>
+                        <a href="{{ route('cookies') }}" class="font-bold text-slate-200 underline underline-offset-4 transition hover:text-white">Бисквитки</a>
                     @if (config('analytics.gtm_id') || config('analytics.ga4_id'))
                         <button type="button" data-consent="open" class="font-bold text-slate-200 underline underline-offset-4 transition hover:text-white">Настройки за бисквитки</button>
                     @endif
+                    </nav>
                     <p>Сайтът е изработен от <a href="https://creatiumlab.com" target="_blank" rel="noopener" class="font-bold text-slate-200 underline decoration-[#e0533c] underline-offset-4 transition hover:text-white">Creatiumlab</a></p>
                 </div>
             </div>

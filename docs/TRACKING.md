@@ -29,8 +29,5 @@ GA4_MEASUREMENT_ID=G-XXXXXXXX  # ползва се САМО ако GTM_ID е п�
 
 `generate_lead` **не** се пуска при: директно отваряне на `/blagodarim` (пренасочва), презареждане (flash е изразходван, плюс защита със `sessionStorage`), неуспешно изпращане, грешка при валидация, honeypot, повторено изпращане със същия токен.
 
-## Настройка в GTM (след като имате контейнер)
-1. Тригери „Custom Event“ за всяко събитие по-горе; променливи от dataLayer: `page`, `service`, `position`.
-2. GA4 Event тагове; `generate_lead` да е маркирано като Key event в GA4.
-3. Consent Mode: тагът GA4 изисква `analytics_storage`.
-4. Проверка: GTM Preview + GA4 DebugView. Преди да включите, поставете реално ID **и** публикувайте политика за поверителност.
+## Настройка в GTM
+Готов контейнер за импорт: `docs/gtm-container.json`; точни стъпки за импорт, тест и публикуване: `docs/GTM_SETUP_BG.md`. Google Analytics 4 (`G-J9N9DSD24E`) е само вътре в GTM; `GA4_MEASUREMENT_ID` в Laravel остава празно.
