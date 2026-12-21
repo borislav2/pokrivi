@@ -29,10 +29,10 @@
         <input type="hidden" name="submission_token" value="{{ old('submission_token', (string) \Illuminate\Support\Str::uuid()) }}">
         <input type="hidden" name="source_page" value="{{ '/'.ltrim(request()->path(), '/') }}">
 
-        {{-- Honeypot: invisible to people, tempting to bots. --}}
+        {{-- Honeypot: off-screen, not autofillable (neutral name, autofill opt-outs). Real visitors never see or fill it. --}}
         <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
-            <label for="company_website">Не попълвайте това поле</label>
-            <input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off" value="">
+            <label for="hp_note">Оставете това поле празно</label>
+            <input id="hp_note" name="hp_note" type="text" tabindex="-1" autocomplete="off" value="" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other">
         </div>
 
         <div class="grid gap-5 sm:grid-cols-2">

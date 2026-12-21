@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Support\InquiryDebug;
+use App\Support\RuntimeInfo;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -9,9 +12,37 @@ class StoreInquiryRequest extends FormRequest
 {
     public const OTHER = 'drugo';
 
+    /**
+     * Honeypot field. Deliberately NOT named like an autofillable field (company, website, url,
+     * name, email, phone ...): browsers fill those even when hidden and a real visitor would be
+     * silently dropped as spam.
+     */
+    public const HONEYPOT = 'hp_note';
+
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        InquiryDebug::start();
+        InquiryDebug::log('inquiry_received', [
+            'photos' => count($this->file('photos', [])),
+            'runtime' => config('inquiries.debug') ? RuntimeInfo::snapshot() : null,
+        ]);
+    }
+
+    protected function passedValidation(): void
+    {
+        InquiryDebug::log('inquiry_validation_passed');
+    }
+
+    protected function failedValidation(Validator $validator): void
+    {
+        InquiryDebug::log('inquiry_validation_failed', ['fields' => array_keys($validator->errors()->messages())]);
+
+        parent::failedValidation($validator);
     }
 
     /** @return array<string, mixed> */

@@ -23,7 +23,7 @@ function leadPayload(array $o = []): array
         'phone' => '0881234567',
         'service' => 'metalni-pokrivi',
         'consent' => '1',
-        'company_website' => '',
+        'hp_note' => '',
     ], $o);
 }
 
@@ -42,7 +42,7 @@ it('does not count a direct visit or a refresh of the thank-you page', function 
 });
 
 it('does not count honeypot hits or duplicate submissions as leads', function () {
-    $this->post('/zapitvane', leadPayload(['company_website' => 'http://spam.test']));
+    $this->post('/zapitvane', leadPayload(['hp_note' => 'http://spam.test']));
     $this->get('/blagodarim')->assertOk()->assertSee('data-lead="0"', false);
     expect(Inquiry::count())->toBe(0);
 

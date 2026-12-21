@@ -6,7 +6,7 @@
 - `POST /zapitvane` валидира данните, **първо записва** запитването в базата (таблици `inquiries`, `inquiry_photos`), после праща имейл на собственика.
 - Ако имейлът не успее, запитването остава запазено с `notification_status = failed`. В логовете влизат само номерът на запитването и класът на грешката – без телефон, име, съобщение или текст на SMTP грешката.
 - Снимки (до 5, до 5 MB, JPG/PNG/WebP, 100–10000 px) се пазят в **частно** хранилище (`storage/app/private/inquiries/...`) със случайни имена. В имейла има **подписани връзки с изтичане** (по подразбиране 72 ч.), не прикачени файлове.
-- Защити: CSRF, honeypot поле, лимит по IP (3/мин., 10/час), токен за еднократно изпращане (повторно изпращане със същия токен не създава ново запитване и нов имейл), блокиране на бутона при клик.
+- Защити: CSRF, honeypot поле `hp_note` (извън екрана, с име, което браузърите не попълват автоматично – старото `company_website` се попълваше от autofill и тихо губеше запитвания), лимит по IP (3/мин., 10/час), токен за еднократно изпращане (повторно изпращане със същия токен не създава ново запитване и нов имейл), блокиране на бутона при клик.
 - `/blagodarim` се отваря само веднага след успешно изпращане (еднократен flash), има `noindex` и не е в sitemap. Директно отваряне или презареждане препраща към `/contact`.
 
 ## Настройки (`.env` на сървъра)
@@ -77,3 +77,38 @@ php artisan inquiries:prune-photos        # изтрива снимки по-с�
 ## Връщане назад
 - Най-бързо: `INQUIRY_FORM_ENABLED=false` + `php artisan config:clear` – формата изчезва, страницата показва телефон/имейл; запазените данни остават.
 - Пълно: `git revert`/връщане на предишния комит; миграцията е обратима (`php artisan migrate:rollback --step=1` изтрива таблиците `inquiries` и `inquiry_photos` – **първо експортирайте** с `inquiries:list --csv`).
+
+## Диагностика: „Благодарим“, но няма запитване и няма имейл
+Страницата „Благодарим“ се показва след **успешен запис** или след **фиктивен успех** при спам (honeypot) / повторен токен. Само при реален запис `generate_lead` се пуска (`data-lead="1"`).
+
+Най-вероятна причина (поправена): honeypot полето се казваше `company_website`; браузърите (autofill) го попълваха като „фирма/уебсайт“ и запитването се отхвърляше тихо – без запис, без имейл, без лог. Сега полето е `hp_note`, а всяко отхвърляне като спам се записва в лога (`inquiry_spam_rejected`, без лични данни).
+
+Други възможни причини: уеб процесът (PHP-FPM/Apache) чете друга конфигурация от CLI (друга база, друг получател, стар `config:cache`, друг `.env`), стар код/кеширана страница, лог без права за запис.
+
+### Стъпки на VPS (само четене, докато не включите debug)
+```bash
+cd /var/www/pokrivi
+git pull origin master && php artisan config:clear
+php artisan inquiries:diagnose          # запишете реда FINGERPRINT и db_identity / notify_to_id / mailer
+```
+1. Включете временния лог: в `.env` `INQUIRY_DEBUG=true`, после `php artisan config:clear && php artisan config:cache`. Проверете права: `sudo -u apache test -w storage/logs && echo OK` (на AlmaLinux с SELinux: `restorecon -Rv storage`).
+2. Изпратете **едно** тестово запитване от обикновен браузър (както го попълва собственикът, с autofill).
+3. Прочетете етапите (не съдържат телефон, име, съобщение, токен, пароли, адреси):
+```bash
+grep -E "inquiry_" storage/logs/laravel.log | tail -20 | cut -c1-220
+```
+| Какво виждате | Значение / действие |
+|---|---|
+| `inquiry_spam_rejected reason=honeypot` | Запитването е отхвърлено като спам (autofill или бот). Със старата версия това е причината. Новият `hp_note` не се попълва от браузъра. |
+| Няма **нито един** `inquiry_received` | Заявката не стига до този код: стар код/кеширана страница (`curl -s https://pokrivi-burgas.eu/contact \| grep -c hp_note` трябва да е ≥1), друг vhost/DocumentRoot, или процесът не може да пише в `storage/logs`. |
+| `inquiry_received` с **друг** `fp` от CLI | PHP-FPM/Apache чете друга конфигурация. Сравнете `runtime.shared` в реда на лога с таблицата от `inquiries:diagnose` (db_identity, notify_to_id, mailer, form_enabled). Причини: `config:cache`, правен от друг потребител/стара версия; `env[...]`/`clear_env` в php-fpm pool; `SetEnv` в Apache; различен `.env` (симлинк на release). |
+| `inquiry_database_saved`, но CLI брои 0 | Различна база между уеб и CLI (виж `fp`/`db_identity`). Относителен `DB_DATABASE` за sqlite се разрешава спрямо работната директория – ползвайте абсолютен път или MySQL. |
+| `inquiry_notification_failed reason=no_recipient` | `INQUIRY_NOTIFY_TO` не се вижда от уеб процеса. |
+| `inquiry_notification_failed reason=mail_exception` | SMTP грешка от уеб процеса (CLI тестът може да минава): сравнете `smtp_host`, `smtp_user_id`, порт/схема; SELinux `setsebool -P httpd_can_network_connect 1`. |
+| `inquiry_exception` | Запис в базата не успя – клас на грешката е в реда; формата показва грешка, не „Благодарим“. |
+
+### Сравнение CLI ↔ PHP-FPM
+`FINGERPRINT` от `inquiries:diagnose` трябва да е **равен** на `fp` в реда `inquiry_received`. Всичко, което се сравнява, е без тайни (пароли и адреси са само кратки хешове). Допълнително: `php -i | grep -E "Loaded Configuration|upload_max|post_max"` (CLI) срещу `phpinfo()` на уеб – **не** оставяйте phpinfo страница; вместо това `runtime` в реда на лога показва `php_ini`, потребителя и лимитите на уеб процеса.
+
+### След диагностиката
+`INQUIRY_DEBUG=false` (или махнете реда) → `php artisan config:cache`. Не включвайте `APP_DEBUG`. Спам отхвърлянията остават записвани (без лични данни).

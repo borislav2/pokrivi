@@ -40,7 +40,7 @@ function payload(array $overrides = []): array
         'message' => 'Тече при комина.',
         'consent' => '1',
         'source_page' => '/uslugi/smyana-na-keremidi?utm_source=x',
-        'company_website' => '',
+        'hp_note' => '',
     ], $overrides);
 }
 
@@ -170,7 +170,7 @@ it('does not create a second inquiry or mail for a repeated submission token', f
 });
 
 it('silently drops honeypot submissions', function () {
-    $this->post('/zapitvane', payload(['company_website' => 'http://spam.example']))->assertRedirect(route('inquiry.thanks'));
+    $this->post('/zapitvane', payload(['hp_note' => 'http://spam.example']))->assertRedirect(route('inquiry.thanks'));
     expect(Inquiry::count())->toBe(0);
     Mail::assertNothingSent();
 });
@@ -264,7 +264,7 @@ it('renders the form with CSRF, honeypot, camera input and a preselected service
 
     expect($html)->toContain('Заявете оглед на покрива')
         ->toContain('name="_token"')
-        ->toContain('name="company_website"')
+        ->toContain('name="hp_note"')
         ->toContain('capture="environment"')
         ->toContain('<option value="metalni-pokrivi" selected>')
         ->toContain('<option value="drugo"');

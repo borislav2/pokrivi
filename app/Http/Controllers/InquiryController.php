@@ -6,6 +6,7 @@ use App\Http\Requests\StoreInquiryRequest;
 use App\Models\Inquiry;
 use App\Models\InquiryPhoto;
 use App\Services\InquiryNotifier;
+use App\Support\InquiryDebug;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,9 @@ class InquiryController extends Controller
     public function store(StoreInquiryRequest $request, InquiryNotifier $notifier): RedirectResponse
     {
         // Honeypot: bots fill the hidden field. Pretend success, store nothing (and never count it as a lead).
-        if ($request->filled('company_website')) {
+        if ($request->filled(StoreInquiryRequest::HONEYPOT)) {
+            InquiryDebug::spam('honeypot');
+
             return $this->done();
         }
 
@@ -30,6 +33,8 @@ class InquiryController extends Controller
 
         // Idempotency: a repeated submission with the same token is a success, not a new inquiry.
         if (Inquiry::where('submission_token', $token)->exists()) {
+            InquiryDebug::log('inquiry_duplicate_rejected', ['reason' => 'token_exists']);
+
             return $this->done();
         }
 
@@ -68,15 +73,19 @@ class InquiryController extends Controller
         } catch (UniqueConstraintViolationException) {
             // Lost a race against an identical concurrent submission.
             $this->discard($disk, $stored);
+            InquiryDebug::log('inquiry_duplicate_rejected', ['reason' => 'unique_race']);
 
             return $this->done();
         } catch (Throwable $e) {
             $this->discard($disk, $stored);
             Log::error('Inquiry could not be saved', ['exception' => $e::class]);
+            InquiryDebug::exception($e, 'database_save');
 
             return back()->withInput($request->except('photos'))
                 ->withErrors(['form' => 'Запитването не можа да бъде изпратено. Моля, опитайте отново или се обадете на '.config('site.phone').'.']);
         }
+
+        InquiryDebug::log('inquiry_database_saved', ['inquiry_id' => $inquiry->id, 'photos' => $inquiry->photos()->count()]);
 
         // Persisted first; delivery problems never lose the inquiry.
         $notifier->send($inquiry);

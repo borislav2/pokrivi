@@ -12,6 +12,10 @@ return [
     // Master switch: when false the form is not shown and POST /zapitvane returns 404.
     'enabled' => (bool) env('INQUIRY_FORM_ENABLED', false),
 
+    // Temporary diagnostics: logs pipeline stages (inquiry_received ... inquiry_exception) without personal data.
+    // Leave OFF in normal operation; see docs/INQUIRIES.md "Диагностика".
+    'debug' => (bool) env('INQUIRY_DEBUG', false),
+
     // The only address notifications are sent to. No fallback and no copies
     // (never Creatium Lab) - set it explicitly to the business owner's mailbox.
     'notify_to' => env('INQUIRY_NOTIFY_TO'),

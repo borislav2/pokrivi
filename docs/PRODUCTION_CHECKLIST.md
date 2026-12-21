@@ -80,6 +80,8 @@ php artisan inquiries:check
 ```
 Всички редове трябва да са `OK` (допустими са само `WARN`). Поща: пратете един тест само до собственика със съгласието му (`tinker` → `Mail::raw(...)` по `docs/INQUIRIES.md`); SPF/DKIM/DMARC за изпращащия сървър трябва да са валидни.
 
+Ако „Благодарим“ се показва, а запитване няма: `php artisan inquiries:diagnose` и раздел „Диагностика“ в `docs/INQUIRIES.md`.
+
 ## 7. Включване на формата
 1. Собственикът е потвърдил имейла и текста за поверителност.
 2. В `.env`: `INQUIRY_FORM_ENABLED=true` → `php artisan config:clear && php artisan config:cache`.
