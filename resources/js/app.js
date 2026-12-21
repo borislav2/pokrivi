@@ -11,7 +11,7 @@
     var cfg = null;
     try { cfg = cfgEl ? JSON.parse(cfgEl.textContent) : null; } catch (e) { cfg = null; }
     var KEY = 'pb_consent';
-    var consent = { analytics: false, marketing: false };
+    var consent = { analytics: false };
     var loaded = false;
 
     function readConsent() {
@@ -21,15 +21,15 @@
         } catch (e) { /* storage unavailable: treat as undecided */ }
         return null;
     }
-    function saveConsent(analytics, marketing) {
-        consent = { analytics: !!analytics, marketing: !!marketing };
-        try { window.localStorage.setItem(KEY, JSON.stringify({ v: cfg.v, a: consent.analytics, m: consent.marketing })); } catch (e) { /* ignore */ }
+    function saveConsent(analytics) {
+        consent = { analytics: !!analytics };
+        try { window.localStorage.setItem(KEY, JSON.stringify({ v: cfg.v, a: consent.analytics })); } catch (e) { /* ignore */ }
         applyConsent();
     }
     function g(arg0, arg1, arg2) { window.dataLayer = window.dataLayer || []; window.dataLayer.push(arguments); }
 
     function loadTags() {
-        if (loaded || !cfg || !(consent.analytics || consent.marketing)) { return; }
+        if (loaded || !cfg || !consent.analytics) { return; }
         loaded = true;
         var s = document.createElement('script');
         s.async = true;
@@ -60,11 +60,15 @@
 
     function applyConsent() {
         if (!cfg) { return; }
-        var an = consent.analytics ? 'granted' : 'denied';
-        var mk = consent.marketing ? 'granted' : 'denied';
-        g('consent', 'update', { analytics_storage: an, ad_storage: mk, ad_user_data: mk, ad_personalization: mk });
+        // Only GA4 is used (no Google Ads / remarketing): the three ad signals always stay denied.
+        g('consent', 'update', {
+            analytics_storage: consent.analytics ? 'granted' : 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied'
+        });
         if (cfg.ga4) { window['ga-disable-' + cfg.ga4] = !consent.analytics; }
-        if (consent.analytics || consent.marketing) { loadTags(); }
+        if (consent.analytics) { loadTags(); }
         else if (loaded) {
             // Withdrawn after the tag was loaded: remove Google cookies and reload so the tag is no longer in the page.
             clearGoogleCookies();
@@ -85,12 +89,11 @@
     if (cfg && banner) {
         var stored = readConsent();
         var chkA = document.getElementById('consent-analytics');
-        var chkM = document.getElementById('consent-marketing');
         var settings = document.getElementById('consent-settings');
         var settingsBtn = banner.querySelector('[data-consent="settings"]');
         var actions = document.getElementById('consent-actions');
         var showBanner = function (withSettings) {
-            chkA.checked = consent.analytics; chkM.checked = consent.marketing;
+            chkA.checked = consent.analytics;
             banner.classList.remove('hidden');
             if (withSettings) {
                 settings.classList.remove('hidden'); actions.classList.add('hidden');
@@ -102,16 +105,16 @@
         };
         var hideBanner = function () { banner.classList.add('hidden'); };
 
-        if (stored) { consent = { analytics: !!stored.a, marketing: !!stored.m }; applyConsent(); } else { showBanner(false); }
+        if (stored) { consent = { analytics: !!stored.a }; applyConsent(); } else { showBanner(false); }
 
         document.addEventListener('click', function (e) {
             var c = e.target.closest('[data-consent]');
             if (!c) { return; }
             var action = c.getAttribute('data-consent');
-            if (action === 'accept') { saveConsent(true, true); hideBanner(); }
-            else if (action === 'reject') { saveConsent(false, false); hideBanner(); }
+            if (action === 'accept') { saveConsent(true); hideBanner(); }
+            else if (action === 'reject') { saveConsent(false); hideBanner(); }
             else if (action === 'settings') { showBanner(true); }
-            else if (action === 'save') { saveConsent(chkA.checked, chkM.checked); hideBanner(); }
+            else if (action === 'save') { saveConsent(chkA.checked); hideBanner(); }
             else if (action === 'open') { showBanner(true); }
         });
     }

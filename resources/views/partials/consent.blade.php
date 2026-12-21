@@ -13,10 +13,6 @@
                 <input type="checkbox" id="consent-analytics" class="mt-1 h-5 w-5 accent-[#c43d27]">
                 <span><b>Статистика</b><br><span class="text-muted">Анонимна статистика за посещенията и кликовете (Google Analytics).</span></span>
             </label>
-            <label class="flex items-start gap-3">
-                <input type="checkbox" id="consent-marketing" class="mt-1 h-5 w-5 accent-[#c43d27]">
-                <span><b>Маркетинг</b><br><span class="text-muted">Измерване на реклами. Изключено, докато не го разрешите.</span></span>
-            </label>
             <button type="button" data-consent="save" class="btn btn-navy w-full !py-2.5 text-sm">Запази избора</button>
         </div>
 
