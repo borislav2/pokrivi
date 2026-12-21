@@ -62,7 +62,7 @@ it('uses only the parameter names the site really pushes and no personal data', 
         }
     }
     foreach (collect($c['tag'])->where('type', 'gaawe') as $tag) {
-        foreach (collect($tag['parameter'])->firstWhere('key', 'eventParameters')['list'] as $p) {
+        foreach (collect($tag['parameter'])->firstWhere('key', 'eventSettingsTable')['list'] as $p) {
             expect($allowed)->toContain($p['map'][0]['value']);
         }
     }
