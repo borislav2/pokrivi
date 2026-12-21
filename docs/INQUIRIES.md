@@ -39,14 +39,16 @@ MAIL_USERNAME=...
 MAIL_PASSWORD=...
 MAIL_SCHEME=tls        # в Laravel 12: smtp за 587/STARTTLS, smtps за 465
 MAIL_FROM_ADDRESS="zapitvania@pokrivi-burgas.eu"
-MAIL_FROM_NAME="Покривни Услуги"
+MAIL_FROM_NAME="Покриви Бургас"
 ```
 В DNS на домейна трябва да има **SPF, DKIM и DMARC** за изпращащия сървър, иначе писмата отиват в спам. `MAIL_MAILER=log` (стойност по подразбиране) **не праща нищо**.
 
 ## PHP настройки (иначе снимките няма да се качват)
-`upload_max_filesize = 6M`, `post_max_size = 20M`, `max_file_uploads = 20`, `memory_limit >= 128M`. При надвишаване на `post_max_size` потребителят вижда страница с телефона (413).
+`upload_max_filesize = 6M`, `post_max_size = 32M` (5 снимки × 5 MB = 25 MB + полетата), `max_file_uploads = 20`, `memory_limit >= 128M`. Проверка: `php artisan inquiries:check`. При надвишаване на `post_max_size` потребителят вижда страница с телефона (413).
 
 ## Повторно изпращане и възстановяване (без queue worker)
+Queue worker **не е нужен**: писмото се праща синхронно след записа в базата (`QUEUE_CONNECTION` не се ползва от формата).
+
 Изпращането е синхронно – не се иска worker. За повторни опити и поддръжка добавете **един** cron ред (като потребителя на приложението):
 ```
 * * * * * cd /var/www/pokrivi && php artisan schedule:run >> /dev/null 2>&1
@@ -62,6 +64,7 @@ php artisan inquiries:prune-photos        # изтрива снимки по-с�
 Запитвания (с телефон) се запазват в базата и когато имейлът е недостъпен – възстановяват се с `inquiries:list`. Резервно копие на базата и на `storage/app/private/inquiries` е препоръчително.
 
 ## Чеклист преди включване в продукция
+0. `php artisan inquiries:check` – всички редове `OK` (само `WARN` е допустимо). Командата е само за четене и не печата пароли.
 1. Базата съществува, `php artisan migrate --force` е минала (таблици `inquiries`, `inquiry_photos`).
 2. `INQUIRY_NOTIFY_TO` е имейлът на собственика (потвърден от него).
 3. SMTP е настроен; SPF/DKIM/DMARC са валидни. Пуснат е тест от сървъра: `php artisan tinker` → `Mail::raw('тест', fn($m) => $m->to('...')->subject('тест'))` (изпраща се само до собственика, със съгласието му).

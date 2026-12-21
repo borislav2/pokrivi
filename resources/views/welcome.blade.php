@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
-@section('title', 'Ремонт на покриви в Бургас | Безплатен оглед и оферта – Покриви Бургас')
-@section('meta_description', 'Ремонт на покриви в Бургас и региона: смяна на керемиди, хидроизолация, метални покриви, улуци, конструкции и веранди. Обадете се за безплатен оглед и индивидуална оферта.')
+@section('title', 'Ремонт на покриви в Бургас | '.(\App\Support\Claims::on('free_inspection') ? 'Безплатен оглед и оферта – ' : '').'Покриви Бургас')
+@section('meta_description', 'Ремонт на покриви в Бургас и региона: смяна на керемиди, хидроизолация, метални покриви, улуци, конструкции и веранди. Обадете се за '.(\App\Support\Claims::on('free_inspection') ? 'безплатен ' : '').'оглед и индивидуална оферта.')
 
 @php
     $services = config('site.services');
@@ -27,11 +27,11 @@
                         @include('partials.icon', ['name' => 'phone', 'class' => 'h-5 w-5'])
                         {{ config('site.phone') }}
                     </a>
-                    <a href="{{ route('contact') }}#inquiry" data-track="quote_click" data-pos="hero" class="btn btn-outline-light btn-lg">Заявете безплатен оглед</a>
+                    <a href="{{ route('contact') }}#inquiry" data-track="quote_click" data-pos="hero" class="btn btn-outline-light btn-lg">{{ \App\Support\Claims::inspectionCta() }}</a>
                 </div>
 
                 <ul class="mt-8 grid gap-3 text-sm font-bold text-slate-100 sm:grid-cols-3 sm:gap-4">
-                    @foreach ([['pin', 'Бургас и региона'], ['check', 'Безплатен оглед'], ['shield', 'Гаранция за работата']] as [$ic, $t])
+                    @foreach ([['pin', 'Бургас и региона'], ['check', \App\Support\Claims::on('free_inspection') ? 'Безплатен оглед' : 'Оглед на място'], ['shield', \App\Support\Claims::on('warranty') ? 'Гаранция за работата' : 'Индивидуална оферта']] as [$ic, $t])
                         <li class="flex items-center gap-2.5">
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/10 p-1.5 text-[#ff8a73]">@include('partials.icon', ['name' => $ic])</span>
                             {{ $t }}
@@ -52,7 +52,7 @@
     {{-- Trust bar: claims carried over from the previous site, pending owner confirmation --}}
     <section class="border-b border-line bg-white" aria-label="Накратко за нас">
         <ul class="wrap grid grid-cols-2 gap-y-5 py-6 lg:grid-cols-4">
-            @foreach (config('site.trust') as $item)
+            @foreach (\App\Support\Claims::trust() as $item)
                 <li class="px-2 text-center lg:border-l lg:border-line lg:first:border-l-0">
                     <span class="block text-2xl font-extrabold text-navy sm:text-3xl">{{ $item['value'] }}</span>
                     <span class="mt-0.5 block text-sm font-semibold text-muted">{{ $item['label'] }}</span>
@@ -161,7 +161,7 @@
                 <h2 class="section-heading mt-3 text-white">От обаждането до готовия покрив</h2>
             </div>
             <ol class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach (config('site.process') as $i => $step)
+                @foreach (\App\Support\Claims::process() as $i => $step)
                     <li class="rounded-xl border border-white/15 bg-white/5 p-6">
                         <div class="flex items-center justify-between">
                             <span class="text-3xl font-extrabold text-[#ff8a73]">{{ sprintf('%02d', $i + 1) }}</span>

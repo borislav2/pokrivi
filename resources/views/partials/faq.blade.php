@@ -1,5 +1,5 @@
 <div class="faq space-y-3">
-    @foreach (config('site.faq') as $item)
+    @foreach (\App\Support\Claims::faq() as $item)
         <details class="card group overflow-hidden">
             <summary class="flex items-center justify-between gap-4 p-5 font-extrabold">
                 <span>{{ $item['q'] }}</span>

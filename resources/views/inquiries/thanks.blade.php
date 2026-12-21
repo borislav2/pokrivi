@@ -5,7 +5,7 @@
 @section('meta_description', 'Получихме запитването ви.')
 
 @section('content')
-    <section class="py-20" data-lead>
+    <section class="py-20" data-lead="{{ session('inquiry_lead') ? 1 : 0 }}" data-lead-id="{{ session('inquiry_lead') }}">
         <div class="wrap max-w-2xl text-center">
             <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-tint p-4 text-brand">@include('partials.icon', ['name' => 'check'])</span>
             <h1 class="mt-6 text-4xl font-extrabold tracking-tight">Благодарим ви!</h1>

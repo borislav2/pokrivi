@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
-        <meta name="description" content="@yield('meta_description', 'Професионални покривни услуги в Бургас – смяна на керемиди, метални покриви, хидроизолация, веранди, навеси и улуци. Безплатна консултация и оферта.')">
+        <meta name="description" content="@yield('meta_description', 'Професионални покривни услуги в Бургас – смяна на керемиди, метални покриви, хидроизолация, веранди, навеси и улуци. Оглед на място и индивидуална оферта.')">
         <meta name="theme-color" content="#10233f">
         <meta property="og:title" content="@yield('title', 'Покривни услуги Бургас')">
         <meta property="og:description" content="@yield('meta_description', 'Професионални покривни услуги в Бургас – смяна на керемиди, метални покриви, хидроизолация, веранди, навеси и улуци.')">
@@ -111,7 +111,7 @@
                     @foreach (array_slice($nav, 1) as [$label, $href, $active])
                         <a href="{{ $href }}" class="border-b border-line py-3.5 text-base font-bold {{ $active ? 'text-brand' : 'text-navy' }}">{{ $label }}</a>
                     @endforeach
-                    <a href="{{ $inquiryUrl }}" data-track="quote_click" data-pos="mobile_menu" class="btn btn-navy my-4">Заявете безплатен оглед</a>
+                    <a href="{{ $inquiryUrl }}" data-track="quote_click" data-pos="mobile_menu" class="btn btn-navy my-4">{{ \App\Support\Claims::inspectionCta() }}</a>
                 </nav>
             </div>
         </header>
@@ -127,7 +127,7 @@
                         <img src="{{ asset('images/logo-mark-light.svg') }}" alt="" width="77" height="40" loading="lazy" class="h-10 w-auto">
                         <span class="text-lg font-extrabold uppercase tracking-[0.08em] text-white">Покриви Бургас</span>
                     </a>
-                    <p class="max-w-md leading-relaxed text-slate-400">Ремонт и изграждане на покриви в Бургас и региона. Безплатен оглед и индивидуална оферта за вашия обект.</p>
+                    <p class="max-w-md leading-relaxed text-slate-400">Ремонт и изграждане на покриви в Бургас и региона. Оглед и индивидуална оферта за вашия обект.</p>
                     <div class="mt-6 flex flex-col gap-3 sm:flex-row">
                         <a href="tel:{{ config('site.phone_href') }}" data-track="phone_click" data-pos="footer" class="btn btn-brand">
                             @include('partials.icon', ['name' => 'phone', 'class' => 'h-5 w-5'])
@@ -172,6 +172,9 @@
             <div class="border-t border-white/10">
                 <div class="wrap flex flex-col items-center justify-between gap-2 py-6 text-sm text-slate-400 md:flex-row">
                     <p>© {{ date('Y') }} {{ config('site.name') }}. Всички права запазени.</p>
+                    @if (config('analytics.gtm_id') || config('analytics.ga4_id'))
+                        <button type="button" data-consent="open" class="font-bold text-slate-200 underline underline-offset-4 transition hover:text-white">Настройки за бисквитки</button>
+                    @endif
                     <p>Сайтът е изработен от <a href="https://creatiumlab.com" target="_blank" rel="noopener" class="font-bold text-slate-200 underline decoration-[#e0533c] underline-offset-4 transition hover:text-white">Creatiumlab</a></p>
                 </div>
             </div>
@@ -201,6 +204,7 @@
             </div>
         </dialog>
 
+        @include('partials.consent')
         @stack('scripts')
     </body>
 </html>

@@ -29,7 +29,7 @@
     <section class="bg-soft py-14 md:py-20">
         <div class="wrap">
             <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach (config('site.trust') as $item)
+                @foreach (\App\Support\Claims::trust() as $item)
                     <li class="card p-6">
                         <span class="block text-3xl font-extrabold text-navy">{{ $item['value'] }}</span>
                         <span class="mt-1 block font-semibold text-muted">{{ $item['label'] }}</span>

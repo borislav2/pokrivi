@@ -20,7 +20,7 @@ class InquiryController extends Controller
 {
     public function store(StoreInquiryRequest $request, InquiryNotifier $notifier): RedirectResponse
     {
-        // Honeypot: bots fill the hidden field. Pretend success, store nothing.
+        // Honeypot: bots fill the hidden field. Pretend success, store nothing (and never count it as a lead).
         if ($request->filled('company_website')) {
             return $this->done();
         }
@@ -81,7 +81,8 @@ class InquiryController extends Controller
         // Persisted first; delivery problems never lose the inquiry.
         $notifier->send($inquiry);
 
-        return $this->done();
+        // Only a newly stored inquiry is a lead (not honeypot hits, duplicates or races).
+        return $this->done($token);
     }
 
     public function thanks(): Response
@@ -113,9 +114,11 @@ class InquiryController extends Controller
         ]);
     }
 
-    private function done(): RedirectResponse
+    private function done(?string $leadToken = null): RedirectResponse
     {
-        return redirect()->route('inquiry.thanks')->with('inquiry_submitted', true);
+        return redirect()->route('inquiry.thanks')
+            ->with('inquiry_submitted', true)
+            ->with('inquiry_lead', $leadToken);
     }
 
     private function clean(?string $value): ?string

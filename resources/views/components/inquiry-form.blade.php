@@ -10,10 +10,10 @@
 
 <div class="card scroll-mt-24 p-6 sm:p-8" id="inquiry">
     <h2 class="text-2xl font-extrabold">{{ $heading }}</h2>
-    <p class="mt-2 text-muted">Попълнете кратката форма и ще се свържем с вас за безплатен оглед и оферта.</p>
+    <p class="mt-2 text-muted">Попълнете кратката форма и ще се свържем с вас за оглед и оферта.</p>
 
     @if ($errors->any())
-        <div class="mt-6 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert" tabindex="-1" id="inquiry-errors">
+        <div class="mt-6 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert" tabindex="-1" id="inquiry-errors" data-fields="{{ implode(',', array_filter($errors->keys(), fn ($k) => $k !== 'form')) }}">
             <p class="font-extrabold">Запитването не беше изпратено.</p>
             <ul class="mt-2 list-disc space-y-1 pl-5">
                 @foreach ($errors->all() as $error)
@@ -129,6 +129,7 @@
                 var files = [];
 
                 function say(msg) {
+                    if (msg && window.pokriviTrack) { window.pokriviTrack('form_error', { fields: 'photos' }); }
                     errorBox.textContent = msg || '';
                     errorBox.classList.toggle('hidden', !msg);
                 }

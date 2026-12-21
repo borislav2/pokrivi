@@ -4,7 +4,7 @@
     <div class="absolute inset-0 -z-10 bg-navy-dark/85"></div>
     <div class="wrap py-16 md:py-20">
         <div class="max-w-2xl">
-            <p class="eyebrow eyebrow-light">Безплатен оглед</p>
+            <p class="eyebrow eyebrow-light">{{ \App\Support\Claims::on('free_inspection') ? 'Безплатен оглед' : 'Оглед на покрива' }}</p>
             <h2 class="section-heading mt-3 text-white">{{ $title ?? 'Нека огледаме вашия покрив' }}</h2>
             <p class="mt-4 text-lg leading-relaxed text-slate-200">Разкажете ни за проблема и ще обсъдим подходящото решение за вашия обект.</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
