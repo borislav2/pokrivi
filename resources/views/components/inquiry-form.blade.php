@@ -57,10 +57,10 @@
                 <label for="service" class="mb-2 block text-sm font-extrabold">Вид услуга *</label>
                 <select id="service" name="service" required @if ($errors->has('service')) aria-invalid="true" @endif class="w-full rounded-lg border bg-white px-4 py-3.5 text-base outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/20 {{ $errors->has('service') ? 'border-red-500' : 'border-line' }}">
                     <option value="">Изберете услуга</option>
+                    <option value="drugo" @selected($selected === 'drugo')>Не съм сигурен каква услуга ми трябва</option>
                     @foreach ($services as $slug => $s)
                         <option value="{{ $slug }}" @selected($selected === $slug)>{{ $s['title'] }}</option>
                     @endforeach
-                    <option value="drugo" @selected($selected === 'drugo')>Друго / не съм сигурен</option>
                 </select>
                 @error('service')<p class="mt-1 text-sm font-bold text-red-700">{{ $message }}</p>@enderror
             </div>

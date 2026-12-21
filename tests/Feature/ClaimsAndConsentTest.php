@@ -27,16 +27,22 @@ it('hides the claims in the 404 and error pages too', function () use ($forbidde
 it('shows a claim only after its flag is switched on', function () {
     config(['claims.free_inspection' => true, 'claims.warranty' => true, 'claims.experience' => true, 'claims.projects' => true]);
 
-    $html = $this->get('/')->assertOk()->getContent();
-    expect($html)->toContain('Безплатен оглед')->toContain('20+')->toContain('1000+')->toContain('Предлагате ли гаранция?');
+    $home = $this->get('/')->assertOk()->getContent();
+    $about = $this->get('/about')->assertOk()->getContent();
+    expect($home)->toContain('Безплатно, при вас')->toContain('Предлагате ли гаранция?');
+    expect($about)->toContain('20+')->toContain('1000+');
 });
 
-it('builds the trust bar from verifiable facts only', function () {
-    $items = Claims::trust();
-    expect($items)->toHaveCount(4);
-    $labels = array_column($items, 'label');
-    expect($labels)->toContain('вида покривни услуги')->toContain('снимки от реални обекти');
-    expect(collect($items)->firstWhere('label', 'вида покривни услуги')['value'])->toBe((string) count(config('site.services')));
+it('shows four plain benefits instead of statistics', function () {
+    $items = Claims::benefits();
+    expect($items)->toHaveCount(4)
+        ->and(array_column($items, 'title'))->toBe(['Оглед на място', 'Индивидуална оферта', 'Бургас и региона', 'Реални обекти']);
+    $this->get('/')->assertOk()->assertSee('Оглед на място')->assertDontSee('90+')->assertDontSee('снимки от реални обекти');
+});
+
+it('keeps the team section hidden until a real photo exists', function () {
+    expect(file_exists(public_path('images/team.jpg')))->toBeFalse();
+    $this->get('/')->assertOk()->assertDontSee('Кой стои зад');
 });
 
 it('ships no analytics, banner or tag loader unless an ID is configured', function () {

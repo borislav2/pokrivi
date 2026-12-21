@@ -10,8 +10,19 @@ class Claims
         return (bool) config("claims.$claim", false);
     }
 
-    /** Verifiable facts derived from the site's own content, plus any claim the owner has confirmed. Max $limit items. */
-    public static function trust(int $limit = 4): array
+    /** Four plain benefits shown instead of statistics (wording to be confirmed by the owner). */
+    public static function benefits(): array
+    {
+        return [
+            ['icon' => 'pin', 'title' => 'Оглед на място', 'text' => self::on('free_inspection') ? 'Безплатно, при вас' : 'Оглеждаме покрива при вас'],
+            ['icon' => 'chat', 'title' => 'Индивидуална оферта', 'text' => 'За вашия конкретен обект'],
+            ['icon' => 'tiles', 'title' => 'Бургас и региона', 'text' => 'Работим и в околните градове'],
+            ['icon' => 'frame', 'title' => 'Реални обекти', 'text' => 'Снимки от нашата работа'],
+        ];
+    }
+
+    /** Numeric claims the owner has confirmed (empty by default). */
+    public static function confirmed(): array
     {
         $items = [];
         foreach (['experience', 'projects', 'warranty', 'free_inspection'] as $claim) {
@@ -20,14 +31,7 @@ class Claims
             }
         }
 
-        $photos = collect(config('gallery'))->sum(fn ($c) => count($c['images']));
-
-        $items[] = ['value' => (string) count(config('site.services')), 'label' => 'вида покривни услуги'];
-        $items[] = ['value' => (intdiv($photos, 10) * 10).'+', 'label' => 'снимки от реални обекти'];
-        $items[] = ['value' => (string) count(config('site.areas')), 'label' => 'населени места в региона'];
-        $items[] = ['value' => 'Индивидуална', 'label' => 'оферта за вашия обект'];
-
-        return array_slice($items, 0, $limit);
+        return $items;
     }
 
     /** Process steps; 'text_free' replaces 'text' when free inspection is confirmed. */

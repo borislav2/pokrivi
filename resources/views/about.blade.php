@@ -29,10 +29,13 @@
     <section class="bg-soft py-14 md:py-20">
         <div class="wrap">
             <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach (\App\Support\Claims::trust() as $item)
-                    <li class="card p-6">
-                        <span class="block text-3xl font-extrabold text-navy">{{ $item['value'] }}</span>
-                        <span class="mt-1 block font-semibold text-muted">{{ $item['label'] }}</span>
+                @foreach (array_merge(\App\Support\Claims::confirmed() ? array_map(fn ($c) => ['icon' => 'award', 'title' => $c['value'], 'text' => $c['label']], \App\Support\Claims::confirmed()) : [], \App\Support\Claims::benefits()) as $item)
+                    <li class="card flex items-start gap-4 p-6">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-tint p-2.5 text-brand">@include('partials.icon', ['name' => $item['icon']])</span>
+                        <span>
+                            <span class="block text-lg font-extrabold">{{ $item['title'] }}</span>
+                            <span class="mt-0.5 block text-muted">{{ $item['text'] }}</span>
+                        </span>
                     </li>
                 @endforeach
             </ul>

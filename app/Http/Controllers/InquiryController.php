@@ -130,7 +130,7 @@ class InquiryController extends Controller
 
     private function serviceLabel(string $key): string
     {
-        return config("site.services.$key.title") ?? 'Друго / не съм сигурен';
+        return config("site.services.$key.title") ?? 'Не съм сигурен каква услуга ми трябва';
     }
 
     private function discard($disk, array $paths): void

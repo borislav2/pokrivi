@@ -92,7 +92,7 @@ it('rejects invalid submissions without saving or mailing', function (array $ove
 
 it('accepts the "other / unsure" service', function () {
     $this->post('/zapitvane', payload(['service' => 'drugo']))->assertRedirect(route('inquiry.thanks'));
-    expect(Inquiry::sole()->service)->toBe('Друго / не съм сигурен');
+    expect(Inquiry::sole()->service)->toBe('Не съм сигурен каква услуга ми трябва');
 });
 
 it('sanitises source_page and stores no tracking parameters', function () {

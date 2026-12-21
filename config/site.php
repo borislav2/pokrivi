@@ -190,6 +190,9 @@ return [
 
     // Trust bar items come from App\Support\Claims::trust() (verifiable facts; unconfirmed claims live in config/claims.php).
 
+    // Shown with public/images/team.jpg (a real photo of the owner/team at work) - the section stays hidden until that file exists.
+    'team_text' => 'Работим лично с клиентите – от огледа и офертата до приключването на ремонта. Обадете се и говорете директно с човека, който ще се занимава с вашия покрив.',
+
     // Homepage order of service cards (slugs).
     'home_services' => ['smyana-na-keremidi', 'izgrajdane-na-konstrukcii', 'izolacia-i-hidroizolacia', 'metalni-pokrivi', 'smiana-na-uluci', 'verandi-i-navesi', 'besedki'],
 
