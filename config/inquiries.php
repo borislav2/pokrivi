@@ -24,7 +24,7 @@ return [
     'directory' => 'inquiries',
 
     'photos' => [
-        'max_files' => 3,
+        'max_files' => 5,
         'max_kb' => 5120,                // 5 MB each
         'max_dimension' => 10000,        // px, width and height
         'min_dimension' => 100,

@@ -22,6 +22,18 @@
         @case('gutter')
             <path d="M3 7h15a2 2 0 012 2v0"/><path d="M3 7v3h17V9"/><path d="M19 12v6"/><path d="M17 19c0 1.2.9 2 2 2s2-.8 2-2c0-1-2-3-2-3s-2 2-2 3z"/>
             @break
+        @case('drop')
+            <path d="M12 3s6 6.2 6 10.5a6 6 0 01-12 0C6 9.2 12 3 12 3z"/><path d="M9.5 14a2.6 2.6 0 002.5 2.5"/>
+            @break
+        @case('chevron')
+            <path d="M6 9l6 6 6-6"/>
+            @break
+        @case('plus')
+            <path d="M12 5v14M5 12h14"/>
+            @break
+        @case('menu')
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+            @break
         @case('phone')
             <path d="M5 4h3.3l1.6 4.2-2 1.3a11 11 0 006.6 6.6l1.3-2L20 15.7V19a2 2 0 01-2 2A15 15 0 013 6a2 2 0 012-2z"/>
             @break

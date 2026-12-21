@@ -57,7 +57,7 @@ class StructuredData
             '@id' => self::organizationId(),
             'name' => config('site.name'),
             'url' => Canonical::url('/'),
-            'image' => Canonical::url('/images/hero.jpg'),
+            'image' => Canonical::url('/images/og-default.jpg'),
             'logo' => Canonical::url('/images/logo-mark.png'),
             'telephone' => config('site.phone_href'),
             'email' => config('site.email'),

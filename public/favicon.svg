@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Покривни Услуги">
-  <rect width="64" height="64" rx="15" fill="#c4501d"/>
-  <path d="M40.5 12.6h7v16.2l-7-7z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
-  <g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9 36L32 14l23 22"/>
-    <path d="M17 49l15-14 15 14"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#10233F"/>
+  <g transform="translate(5.5 18.4) scale(0.0455)" transform-origin="0 0">
+    <path fill="#fff" d="M92 883L314 633V463H290V405H445V463H418V530L518 433L890 883H776L507 563L220 883Z" transform="translate(-60 -400)"/>
+    <path fill="#fff" d="M421 704h70v68h-70zM513 704h70v68h-70zM421 790h70v69h-70zM513 790h70v69h-70z" transform="translate(-60 -400)"/>
+    <path fill="#fff" d="M87 908h1099v64H87z" transform="translate(-60 -400)"/>
+    <path fill="#E0533C" d="M532 430H809L906 538L625 540ZM647 563H927L1026 678L741 680ZM762 702H1044L1192 882L910 883Z" transform="translate(-60 -400)"/>
   </g>
 </svg>

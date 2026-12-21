@@ -101,17 +101,19 @@ it('sanitises source_page and stores no tracking parameters', function () {
     expect(Schema::hasColumn('inquiries', 'gclid'))->toBeFalse();
 });
 
-it('stores up to three photos on the private disk under random names', function () {
+it('stores up to five photos on the private disk under random names', function () {
     $files = [
         UploadedFile::fake()->image('moy-pokriv.jpg', 800, 600)->size(200),
         UploadedFile::fake()->image('b.png', 400, 400),
         UploadedFile::fake()->image('c.webp', 400, 400),
+        UploadedFile::fake()->image('d.jpg', 400, 400),
+        UploadedFile::fake()->image('e.jpg', 400, 400),
     ];
 
     $this->post('/zapitvane', payload(['photos' => $files]))->assertRedirect(route('inquiry.thanks'));
 
     $photos = InquiryPhoto::all();
-    expect($photos)->toHaveCount(3);
+    expect($photos)->toHaveCount(5);
     foreach ($photos as $photo) {
         Storage::disk('local')->assertExists($photo->path);
         expect($photo->path)->toStartWith('inquiries/')->not->toContain('moy-pokriv');
@@ -127,7 +129,7 @@ it('rejects invalid files', function (array $files) {
     'text renamed to jpg' => [fn () => [UploadedFile::fake()->createWithContent('x.jpg', 'not an image at all')]],
     'svg' => [fn () => [UploadedFile::fake()->createWithContent('x.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')]],
     'php script' => [fn () => [UploadedFile::fake()->createWithContent('x.php', '<?php echo 1;')]],
-    'four photos' => [fn () => array_map(fn ($i) => UploadedFile::fake()->image("p$i.jpg", 200, 200), [1, 2, 3, 4])],
+    'six photos' => [fn () => array_map(fn ($i) => UploadedFile::fake()->image("p$i.jpg", 200, 200), [1, 2, 3, 4, 5, 6])],
     'oversized (>5MB)' => [fn () => [UploadedFile::fake()->image('big.jpg', 300, 300)->size(5121)]],
     'too many pixels' => [fn () => [UploadedFile::fake()->image('wide.jpg', 10001, 120)]],
     'too small' => [fn () => [UploadedFile::fake()->image('tiny.jpg', 20, 20)]],

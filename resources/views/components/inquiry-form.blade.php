@@ -4,16 +4,16 @@
     $services = config('site.services');
     $selected = old('service', $service);
     $photoCfg = config('inquiries.photos');
-    $urgency = old('urgency', 'unknown');
+    $urgency = old('urgency');
     $phoneHref = config('site.phone_href');
 @endphp
 
-<div class="rounded-2xl border border-sand bg-white p-6 sm:p-8" id="inquiry">
+<div class="card scroll-mt-24 p-6 sm:p-8" id="inquiry">
     <h2 class="text-2xl font-extrabold">{{ $heading }}</h2>
-    <p class="mt-2 text-ink-soft">Оставете телефон и ще ви се обадим за безплатен оглед и оферта. Снимка на покрива ни помага да се подготвим.</p>
+    <p class="mt-2 text-muted">Попълнете кратката форма и ще се свържем с вас за безплатен оглед и оферта.</p>
 
     @if ($errors->any())
-        <div class="mt-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert" tabindex="-1" id="inquiry-errors">
+        <div class="mt-6 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert" tabindex="-1" id="inquiry-errors">
             <p class="font-extrabold">Запитването не беше изпратено.</p>
             <ul class="mt-2 list-disc space-y-1 pl-5">
                 @foreach ($errors->all() as $error)
@@ -35,58 +35,49 @@
             <input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off" value="">
         </div>
 
-        <div>
-            <label for="phone" class="mb-2 block text-sm font-extrabold">Телефон за връзка *</label>
-            <input id="phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" value="{{ old('phone') }}" placeholder="напр. 088 123 4567"
-                   class="w-full rounded-xl border bg-cream px-4 py-3.5 outline-none transition focus:border-brand focus:bg-white {{ $errors->has('phone') ? 'border-red-500' : 'border-ink/15' }}">
-            @error('phone')<p class="mt-1 text-sm font-bold text-red-700">{{ $message }}</p>@enderror
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <label for="name" class="mb-2 block text-sm font-extrabold">Име</label>
+                <input id="name" name="name" type="text" autocomplete="name" maxlength="100" value="{{ old('name') }}" class="w-full rounded-lg border bg-white px-4 py-3.5 text-base outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/20 border-line">
+            </div>
+            <div>
+                <label for="phone" class="mb-2 block text-sm font-extrabold">Телефон *</label>
+                <input id="phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" value="{{ old('phone') }}" placeholder="напр. 088 123 4567" @if ($errors->has('phone')) aria-invalid="true" @endif
+                       class="w-full rounded-lg border bg-white px-4 py-3.5 text-base outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/20 {{ $errors->has('phone') ? 'border-red-500' : 'border-line' }}">
+                @error('phone')<p class="mt-1 text-sm font-bold text-red-700">{{ $message }}</p>@enderror
+            </div>
         </div>
 
         <div class="grid gap-5 sm:grid-cols-2">
             <div>
-                <label for="name" class="mb-2 block text-sm font-extrabold">Име <span class="font-normal text-ink-soft">(по желание)</span></label>
-                <input id="name" name="name" type="text" autocomplete="name" maxlength="100" value="{{ old('name') }}"
-                       class="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3.5 outline-none transition focus:border-brand focus:bg-white">
+                <label for="location" class="mb-2 block text-sm font-extrabold">Населено място</label>
+                <input id="location" name="location" type="text" maxlength="100" autocomplete="address-level2" value="{{ old('location') }}" placeholder="напр. Бургас, Сарафово" class="w-full rounded-lg border bg-white px-4 py-3.5 text-base outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/20 border-line">
             </div>
             <div>
-                <label for="location" class="mb-2 block text-sm font-extrabold">Населено място <span class="font-normal text-ink-soft">(по желание)</span></label>
-                <input id="location" name="location" type="text" maxlength="100" autocomplete="address-level2" value="{{ old('location') }}" placeholder="напр. Бургас, Сарафово"
-                       class="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3.5 outline-none transition focus:border-brand focus:bg-white">
+                <label for="service" class="mb-2 block text-sm font-extrabold">Вид услуга *</label>
+                <select id="service" name="service" required @if ($errors->has('service')) aria-invalid="true" @endif class="w-full rounded-lg border bg-white px-4 py-3.5 text-base outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/20 {{ $errors->has('service') ? 'border-red-500' : 'border-line' }}">
+                    <option value="">Изберете услуга</option>
+                    @foreach ($services as $slug => $s)
+                        <option value="{{ $slug }}" @selected($selected === $slug)>{{ $s['title'] }}</option>
+                    @endforeach
+                    <option value="drugo" @selected($selected === 'drugo')>Друго / не съм сигурен</option>
+                </select>
+                @error('service')<p class="mt-1 text-sm font-bold text-red-700">{{ $message }}</p>@enderror
             </div>
         </div>
 
         <div>
-            <label for="service" class="mb-2 block text-sm font-extrabold">Каква услуга търсите? *</label>
-            <select id="service" name="service" required class="w-full rounded-xl border bg-cream px-4 py-3.5 outline-none transition focus:border-brand focus:bg-white {{ $errors->has('service') ? 'border-red-500' : 'border-ink/15' }}">
-                <option value="">Изберете услуга</option>
-                @foreach ($services as $slug => $s)
-                    <option value="{{ $slug }}" @selected($selected === $slug)>{{ $s['title'] }}</option>
-                @endforeach
-                <option value="drugo" @selected($selected === 'drugo')>Друго / не съм сигурен</option>
-            </select>
-            @error('service')<p class="mt-1 text-sm font-bold text-red-700">{{ $message }}</p>@enderror
-        </div>
-
-        <fieldset>
-            <legend class="mb-2 block text-sm font-extrabold">Има ли активен теч? <span class="font-normal text-ink-soft">(по желание)</span></legend>
-            <div class="flex flex-wrap gap-3">
-                @foreach (['yes' => 'Да', 'no' => 'Не', 'unknown' => 'Не знам'] as $value => $label)
-                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-ink/15 bg-cream px-4 py-3 text-sm font-bold has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
-                        <input type="radio" name="urgency" value="{{ $value }}" @checked($urgency === $value) class="accent-[#c4501d]">
-                        {{ $label }}
-                    </label>
-                @endforeach
-            </div>
-        </fieldset>
-
-        <div>
-            <label for="message" class="mb-2 block text-sm font-extrabold">Допълнителна информация <span class="font-normal text-ink-soft">(по желание)</span></label>
-            <textarea id="message" name="message" rows="4" maxlength="2000" placeholder="Вид покрив, приблизителна площ, къде тече, кога искате да започнем."
-                      class="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3.5 outline-none transition focus:border-brand focus:bg-white">{{ old('message') }}</textarea>
+            <label for="message" class="mb-2 block text-sm font-extrabold">Описание на проблема</label>
+            <textarea id="message" name="message" rows="4" maxlength="2000" placeholder="Какъв е проблемът, къде тече, какъв е покривът."
+                      class="w-full rounded-lg border bg-white px-4 py-3.5 text-base outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/20 border-line">{{ old('message') }}</textarea>
+            <label class="mt-3 flex cursor-pointer items-center gap-3 text-sm font-semibold">
+                <input type="checkbox" name="urgency" value="yes" @checked($urgency === 'yes') class="h-5 w-5 accent-[#c43d27]">
+                Има активен теч (спешно)
+            </label>
         </div>
 
         <div>
-            <span class="mb-2 block text-sm font-extrabold">Снимки <span class="font-normal text-ink-soft">(по желание, до {{ $photoCfg['max_files'] }}, до {{ intdiv($photoCfg['max_kb'], 1024) }} MB всяка)</span></span>
+            <span class="mb-2 block text-sm font-extrabold">Снимки <span class="font-normal text-muted">(по желание, до {{ $photoCfg['max_files'] }}, до {{ intdiv($photoCfg['max_kb'], 1024) }} MB всяка)</span></span>
             <div class="flex flex-wrap gap-3">
                 <label class="btn btn-outline cursor-pointer !py-3 text-sm">
                     Избери снимки
@@ -105,17 +96,17 @@
 
         <div>
             <label class="flex items-start gap-3 text-sm">
-                <input type="checkbox" name="consent" value="1" required @checked(old('consent')) class="mt-1 h-5 w-5 shrink-0 accent-[#c4501d]">
+                <input type="checkbox" name="consent" value="1" required @checked(old('consent')) class="mt-1 h-5 w-5 shrink-0 accent-[#c43d27]">
                 <span>Съгласен/на съм да обработите данните и снимките ми, за да се свържете с мен във връзка с това запитване.
                     @if (config('inquiries.privacy_url'))<a href="{{ config('inquiries.privacy_url') }}" class="font-bold text-brand underline" target="_blank" rel="noopener">Повече информация</a>@endif
                 </span>
             </label>
             @error('consent')<p class="mt-1 text-sm font-bold text-red-700">{{ $message }}</p>@enderror
-            <p class="mt-2 text-xs text-ink-soft">Използваме данните само за връзка по запитването. Снимките се пазят до {{ $photoCfg['retention_days'] }} дни.</p>
+            <p class="mt-2 text-xs text-muted">Използваме данните само за връзка по запитването. Снимките се пазят до {{ $photoCfg['retention_days'] }} дни.</p>
         </div>
 
-        <button type="submit" id="inquiry-submit" class="btn btn-brand w-full !py-4 text-lg">Изпратете заявка</button>
-        <p class="text-center text-sm text-ink-soft">Предпочитате разговор? Обадете се на <a href="tel:{{ $phoneHref }}" class="font-extrabold text-brand">{{ config('site.phone') }}</a>.</p>
+        <button type="submit" id="inquiry-submit" class="btn btn-brand btn-lg w-full" data-track-submit>Изпратете заявка</button>
+        <p class="text-center text-sm text-muted">Предпочитате разговор? Обадете се на <a href="tel:{{ $phoneHref }}" data-track="phone_click" data-pos="form" class="font-extrabold text-brand">{{ config('site.phone') }}</a>.</p>
     </form>
 </div>
 
@@ -149,7 +140,7 @@
                     list.innerHTML = '';
                     files.forEach(function (f, i) {
                         var li = document.createElement('li');
-                        li.className = 'relative overflow-hidden rounded-xl bg-sand';
+                        li.className = 'relative overflow-hidden rounded-lg bg-soft';
                         var img = document.createElement('img');
                         img.className = 'aspect-square w-full object-cover';
                         img.alt = 'Избрана снимка ' + (i + 1);
@@ -157,7 +148,7 @@
                         img.onload = function () { URL.revokeObjectURL(img.src); };
                         var rm = document.createElement('button');
                         rm.type = 'button';
-                        rm.className = 'absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-ink/80 text-lg font-extrabold leading-none text-white';
+                        rm.className = 'absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-navy/85 text-lg font-extrabold leading-none text-white';
                         rm.setAttribute('aria-label', 'Премахни снимка ' + (i + 1));
                         rm.textContent = '×';
                         rm.addEventListener('click', function () { files.splice(i, 1); say(''); sync(); });
