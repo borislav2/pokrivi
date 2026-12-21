@@ -1,6 +1,6 @@
 @extends('layouts.site')
 
-@section('title', 'Галерия | Покривни услуги в Бургас')
+@section('title', 'Галерия – снимки от покриви и обекти | Покриви Бургас')
 @section('meta_description', 'Снимки от наши обекти в Бургас: керемидени и метални покриви, хидроизолация, конструкции, веранди, навеси, беседки и улуци.')
 
 @php
@@ -27,11 +27,25 @@
 
             <div id="gallery-grid" class="mt-8 columns-2 gap-3 md:columns-3 md:gap-4 xl:columns-4">
                 @foreach ($all as $item)
-                    <a href="{{ asset('images/'.$item['key'].'.jpg') }}" data-lightbox="gallery" data-cat="{{ $item['cat'] }}" data-alt="{{ $item['label'] }} – Бургас" class="gallery-item photo-card mb-3 block break-inside-avoid overflow-hidden rounded-xl bg-soft md:mb-4">
-                        @include('partials.photo', ['key' => $item['key'], 'alt' => $item['label'].' – Бургас', 'class' => 'h-auto w-full', 'sizes' => '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw'])
+                    <a href="{{ asset('images/'.$item['key'].'.jpg') }}" data-lightbox="gallery" data-cat="{{ $item['cat'] }}" data-alt="{{ \App\Support\Content::alt($item['key']) }}" class="gallery-item photo-card mb-3 block break-inside-avoid overflow-hidden rounded-xl bg-soft md:mb-4">
+                        @include('partials.photo', ['key' => $item['key'], 'class' => 'h-auto w-full', 'sizes' => '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw'])
                     </a>
                 @endforeach
             </div>
+        </div>
+    </section>
+
+    <section class="pb-14" aria-labelledby="gallery-services-h">
+        <div class="wrap">
+            <h2 id="gallery-services-h" class="text-2xl font-extrabold">Повече за услугите</h2>
+            <p class="mt-2 text-muted">Всяка категория снимки има страница с описание на работата.</p>
+            <ul class="mt-5 flex flex-wrap gap-3">
+                @foreach ($categories as $catKey => $cat)
+                    @continue(empty($cat['service']))
+                    <li><a href="{{ route('service', $cat['service']) }}" class="inline-flex rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-bold transition hover:border-brand hover:text-brand">{{ $cat['label'] }} → {{ config('site.services.'.$cat['service'].'.card_title') }}</a></li>
+                @endforeach
+                <li><a href="{{ route('service', 'otstranyavane-na-techove') }}" class="inline-flex rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-bold transition hover:border-brand hover:text-brand">Течове по покрива → {{ config('site.services.otstranyavane-na-techove.card_title') }}</a></li>
+            </ul>
         </div>
     </section>
 

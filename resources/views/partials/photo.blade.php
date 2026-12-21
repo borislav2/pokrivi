@@ -13,5 +13,5 @@
     @if ($srcset)
         <source type="image/webp" srcset="{{ $srcset }}" sizes="{{ $sizes ?? '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw' }}">
     @endif
-    <img src="{{ $fallback }}" width="{{ $w }}" height="{{ $h }}" alt="{{ $alt ?? '' }}" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" @if ($priority) fetchpriority="high" @endif class="{{ $class ?? 'h-full w-full object-cover' }}">
+    <img src="{{ $fallback }}" width="{{ $w }}" height="{{ $h }}" alt="{{ $alt ?? \App\Support\Content::alt($key) }}" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" @if ($priority) fetchpriority="high" @endif class="{{ $class ?? 'h-full w-full object-cover' }}">
 </picture>

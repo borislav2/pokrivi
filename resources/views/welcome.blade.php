@@ -1,9 +1,10 @@
 @extends('layouts.site')
 
 @section('title', 'Ремонт на покриви в Бургас | '.(\App\Support\Claims::on('free_inspection') ? 'Безплатен оглед и оферта – ' : '').'Покриви Бургас')
-@section('meta_description', 'Ремонт на покриви в Бургас и региона: смяна на керемиди, хидроизолация, метални покриви, улуци, конструкции и веранди. Обадете се за '.(\App\Support\Claims::on('free_inspection') ? 'безплатен ' : '').'оглед и индивидуална оферта.')
+@section('meta_description', 'Ремонт на покриви в Бургас и региона: смяна на керемиди, течове, хидроизолация, метални покриви, улуци и конструкции. Обадете се за '.(\App\Support\Claims::on('free_inspection') ? 'безплатен ' : '').'оглед и оферта.')
 
 @php
+    use App\Support\Content;
     $services = config('site.services');
     $featured = ['obekti-01', 'keremidi-03', 'verandi-05', 'obekti-04', 'metalni-03'];
     $heroSrcset = collect(config('images.hero')[2])->map(fn ($w) => asset("images/w/hero-$w.webp")." {$w}w")->implode(', ');
@@ -43,7 +44,7 @@
             <div class="relative min-h-[15rem] lg:min-h-0">
                 <div class="hero-red absolute inset-0 bg-brand"></div>
                 <div class="hero-photo absolute inset-0 overflow-hidden bg-navy">
-                    @include('partials.photo', ['key' => 'hero', 'alt' => 'Покрив с нови керемиди – завършен обект в Бургас', 'priority' => true, 'sizes' => '(min-width: 1024px) 55vw, 100vw', 'class' => 'absolute inset-0 h-full w-full object-cover'])
+                    @include('partials.photo', ['key' => 'hero', 'alt' => 'Покрив с нови оранжеви керемиди и комини на завършен обект', 'priority' => true, 'sizes' => '(min-width: 1024px) 55vw, 100vw', 'class' => 'absolute inset-0 h-full w-full object-cover'])
                 </div>
             </div>
         </div>
@@ -78,7 +79,7 @@
                     @php($s = $services[$slug])
                     <a href="{{ route('service', $slug) }}" class="photo-card group card flex overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift sm:flex-col">
                         <div class="relative w-24 shrink-0 overflow-hidden bg-soft sm:aspect-[4/3] sm:w-auto">
-                            @include('partials.photo', ['key' => $s['cover'], 'alt' => ($s['card_title'] ?? $s['title']).' – Бургас', 'sizes' => '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 96px', 'class' => 'absolute inset-0 h-full w-full object-cover'])
+                            @include('partials.photo', ['key' => $s['cover'], 'sizes' => '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 96px', 'class' => 'absolute inset-0 h-full w-full object-cover'])
                         </div>
                         <div class="flex flex-1 flex-col justify-center p-3.5 sm:justify-start sm:p-5">
                             <h3 class="text-base font-extrabold leading-snug sm:text-lg">{{ $s['card_title'] ?? $s['title'] }}</h3>
@@ -117,8 +118,8 @@
 
             <div class="mt-6 grid grid-cols-2 gap-2.5 md:mt-10 md:grid-cols-4 md:gap-4">
                 @foreach ($featured as $i => $key)
-                    <a href="{{ asset('images/'.$key.'.jpg') }}" data-lightbox="home" data-alt="Завършен обект – Бургас" class="photo-card relative block overflow-hidden rounded-xl bg-white {{ $i === 0 ? 'col-span-2 row-span-2 aspect-[4/3] md:aspect-auto' : 'aspect-[4/3]' }}">
-                        @include('partials.photo', ['key' => $key, 'alt' => 'Завършен обект – покрив в Бургас', 'sizes' => $i === 0 ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'])
+                    <a href="{{ asset('images/'.$key.'.jpg') }}" data-lightbox="home" data-alt="{{ \App\Support\Content::alt($key) }}" class="photo-card relative block overflow-hidden rounded-xl bg-white {{ $i === 0 ? 'col-span-2 row-span-2 aspect-[4/3] md:aspect-auto' : 'aspect-[4/3]' }}">
+                        @include('partials.photo', ['key' => $key, 'sizes' => $i === 0 ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'])
                     </a>
                 @endforeach
             </div>
@@ -194,6 +195,18 @@
                     </li>
                 @endforeach
             </ul>
+        </div>
+    </section>
+
+    {{-- Useful text for search: what roof repairs are done and where, with links to the service pages (no duplicated service copy) --}}
+    <section class="bg-soft py-10 md:py-24" aria-labelledby="home-text-h">
+        <div class="wrap max-w-3xl">
+            <h2 id="home-text-h" class="section-heading">Какъв ремонт на покрив ви трябва?</h2>
+            <div class="mt-4 space-y-4 text-base leading-relaxed text-muted md:text-lg">
+                <p>При теч по тавана първата задача е да се намери откъде влиза водата – затова започваме с оглед и чак тогава предлагаме решение. Често причината е проста: {!! Content::html('счупени керемиди, повреден комин или износена хидроизолация – вижте как [[otstranyavane-na-techove|откриваме и отстраняваме течове]]') !!}.</p>
+                <p>Когато покривът е износен навсякъде, има смисъл от по-голяма намеса: {!! Content::html('[[smyana-na-keremidi|смяна и пренареждане на керемиди]], [[izgrajdane-na-konstrukcii|ремонт на покривната конструкция]] или [[metalni-pokrivi|монтаж на метален покрив]]') !!}. За плоските покриви и терасите е важна {!! Content::html('[[izolacia-i-hidroizolacia|хидроизолацията]]') !!}, а за правилния отток на водата – {!! Content::html('[[smiana-na-uluci|улуците]]') !!}.</p>
+                <p>Работим и извън покрива: изграждаме {!! Content::html('[[verandi-i-navesi|дървени навеси и веранди]] и [[besedki|беседки]]') !!}. Обслужваме Бургас и населените места около него, а цената определяме по оглед – без цена „на око“ по телефона. {!! Content::html('Снимки от реални обекти можете да видите в [[gallery|галерията]].') !!}</p>
+            </div>
         </div>
     </section>
 

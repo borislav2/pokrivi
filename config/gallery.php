@@ -23,6 +23,7 @@ return [
         ],
     ],
     'keremidi' => [
+        'service' => 'smyana-na-keremidi',
         'label' => 'Керемиди',
         'images' => [
             'keremidi-01' => [640, 512],
@@ -48,6 +49,7 @@ return [
         ],
     ],
     'konstrukcii' => [
+        'service' => 'izgrajdane-na-konstrukcii',
         'label' => 'Покривни конструкции',
         'images' => [
             'konstrukcii-01' => [480, 640],
@@ -75,6 +77,7 @@ return [
         ],
     ],
     'izolacia' => [
+        'service' => 'izolacia-i-hidroizolacia',
         'label' => 'Хидроизолация',
         'images' => [
             'izolacia-01' => [640, 480],
@@ -89,6 +92,7 @@ return [
         ],
     ],
     'metalni' => [
+        'service' => 'metalni-pokrivi',
         'label' => 'Метални покриви',
         'images' => [
             'metalni-01' => [480, 640],
@@ -108,6 +112,7 @@ return [
         ],
     ],
     'verandi' => [
+        'service' => 'verandi-i-navesi',
         'label' => 'Веранди и навеси',
         'images' => [
             'verandi-02' => [480, 640],
@@ -120,6 +125,7 @@ return [
         ],
     ],
     'besedki' => [
+        'service' => 'besedki',
         'label' => 'Беседки',
         'images' => [
             'besedki-03' => [480, 640],
@@ -127,6 +133,7 @@ return [
         ],
     ],
     'uluci' => [
+        'service' => 'smiana-na-uluci',
         'label' => 'Улуци и отводняване',
         'images' => [
             'uluci-01' => [480, 640],

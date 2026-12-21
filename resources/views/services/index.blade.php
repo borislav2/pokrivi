@@ -11,7 +11,7 @@
             @foreach ($services as $slug => $service)
                 <a href="{{ route('service', $slug) }}" class="photo-card group card grid overflow-hidden transition hover:shadow-lift md:grid-cols-[0.85fr_1.15fr]">
                     <div class="relative aspect-[4/3] overflow-hidden bg-soft md:aspect-auto md:min-h-[17rem] {{ $loop->even ? 'md:order-2' : '' }}">
-                        @include('partials.photo', ['key' => $service['cover'], 'alt' => $service['title'].' – Бургас', 'sizes' => '(min-width: 768px) 40vw, 100vw', 'class' => 'absolute inset-0 h-full w-full object-cover'])
+                        @include('partials.photo', ['key' => $service['cover'], 'sizes' => '(min-width: 768px) 40vw, 100vw', 'class' => 'absolute inset-0 h-full w-full object-cover'])
                     </div>
                     <div class="flex flex-col justify-center p-6 md:p-10">
                         <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-tint p-2.5 text-brand">@include('partials.icon', ['name' => $service['icon']])</span>

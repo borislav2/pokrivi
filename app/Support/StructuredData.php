@@ -29,12 +29,18 @@ class StructuredData
         $graph = [self::organization(), self::website()];
 
         if ($service !== null && $slug !== null) {
+            $url = Canonical::url('/uslugi/'.$slug);
             $graph[] = self::service($service, $slug);
+            $graph[] = self::webPage($service, $slug);
             $graph[] = self::breadcrumbs([
                 ['Начало', Canonical::url('/')],
                 ['Услуги', Canonical::url('/uslugi')],
-                [$service['title'], Canonical::url('/uslugi/'.$slug)],
-            ], Canonical::url('/uslugi/'.$slug));
+                [$service['title'], $url],
+            ], $url);
+        } elseif ($routeName === 'services') {
+            $graph[] = self::breadcrumbs([['Начало', Canonical::url('/')], ['Услуги', Canonical::url('/uslugi')]], Canonical::url('/uslugi'));
+        } elseif ($routeName === 'gallery') {
+            $graph[] = self::breadcrumbs([['Начало', Canonical::url('/')], ['Наши обекти', Canonical::url('/galeria')]], Canonical::url('/galeria'));
         }
 
         return ['@context' => 'https://schema.org', '@graph' => $graph];
@@ -50,6 +56,31 @@ class StructuredData
         return ['@type' => 'City', 'name' => config('site.city')];
     }
 
+    /** Burgas plus the places the site already lists as the service area (config('site.areas')). */
+    private static function areas(): array
+    {
+        return array_map(fn (string $name) => ['@type' => 'City', 'name' => $name], array_values(config('site.areas', [config('site.city')])));
+    }
+
+    /** The service cover photo as an ImageObject, described by its real alt text. */
+    private static function image(array $service): array
+    {
+        $url = Canonical::url('/images/'.$service['cover'].'.jpg');
+
+        return [
+            '@type' => 'ImageObject',
+            '@id' => $url,
+            'url' => $url,
+            'contentUrl' => $url,
+            'caption' => Content::alt($service['cover']),
+        ];
+    }
+
+    private static function pageTitle(array $service, string $slug): string
+    {
+        return config('service_pages.'.$slug.'.h1', $service['title']);
+    }
+
     private static function organization(): array
     {
         return [
@@ -61,7 +92,7 @@ class StructuredData
             'logo' => Canonical::url('/images/logo-mark.png'),
             'telephone' => config('site.phone_href'),
             'email' => config('site.email'),
-            'areaServed' => self::city(),
+            'areaServed' => self::areas(),
             'address' => [
                 '@type' => 'PostalAddress',
                 'addressLocality' => config('site.city'),
@@ -89,13 +120,31 @@ class StructuredData
         return [
             '@type' => 'Service',
             '@id' => $url.'#service',
-            'name' => $service['title'],
+            'name' => self::pageTitle($service, $slug),
             'serviceType' => $service['title'],
-            'description' => $service['short_description'],
+            'description' => config('service_pages.'.$slug.'.meta_description', $service['short_description']),
             'url' => $url,
-            'image' => Canonical::url('/images/'.$service['cover'].'.jpg'),
+            'image' => self::image($service),
             'provider' => ['@id' => self::organizationId()],
             'areaServed' => self::city(),
+            'mainEntityOfPage' => ['@id' => $url.'#webpage'],
+        ];
+    }
+
+    private static function webPage(array $service, string $slug): array
+    {
+        $url = Canonical::url('/uslugi/'.$slug);
+
+        return [
+            '@type' => 'WebPage',
+            '@id' => $url.'#webpage',
+            'url' => $url,
+            'name' => self::pageTitle($service, $slug),
+            'inLanguage' => 'bg',
+            'isPartOf' => ['@id' => Canonical::url('/').'#website'],
+            'about' => ['@id' => $url.'#service'],
+            'breadcrumb' => ['@id' => $url.'#breadcrumb'],
+            'primaryImageOfPage' => ['@id' => Canonical::url('/images/'.$service['cover'].'.jpg')],
         ];
     }
 

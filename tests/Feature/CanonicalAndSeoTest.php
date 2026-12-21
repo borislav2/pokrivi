@@ -18,7 +18,7 @@ function allPaths(): array
 {
     return ['/', '/uslugi', '/galeria', '/about', '/contact',
         '/uslugi/smyana-na-keremidi', '/uslugi/verandi-i-navesi', '/uslugi/izgrajdane-na-konstrukcii',
-        '/uslugi/izolacia-i-hidroizolacia', '/uslugi/metalni-pokrivi', '/uslugi/besedki', '/uslugi/smiana-na-uluci'];
+        '/uslugi/izolacia-i-hidroizolacia', '/uslugi/metalni-pokrivi', '/uslugi/besedki', '/uslugi/smiana-na-uluci', '/uslugi/otstranyavane-na-techove'];
 }
 
 /** GET without the test client's URL trimming (it strips trailing slashes). */
@@ -157,7 +157,7 @@ it('adds Service and BreadcrumbList only on service pages', function () {
         $graph = collect($doc['@graph']);
 
         $svc = $graph->firstWhere('@type', 'Service');
-        expect($svc['name'])->toBe($service['title'])
+        expect($svc['name'])->toBe(config("service_pages.$slug.h1", $service['title']))
             ->and($svc['url'])->toBe(CANON."/uslugi/$slug")
             ->and($svc['provider']['@id'])->toBe(CANON.'/#organization');
 
@@ -166,9 +166,13 @@ it('adds Service and BreadcrumbList only on service pages', function () {
             ->and(array_column($crumbs, 'item'))->toBe([CANON.'/', CANON.'/uslugi', CANON."/uslugi/$slug"]);
     }
 
-    foreach (['/', '/uslugi', '/galeria', '/about', '/contact'] as $path) {
+    foreach (['/', '/about', '/contact'] as $path) {
         $types = array_column(ldBlocks($this->get(CANON.$path)->getContent())[0]['@graph'], '@type');
         expect($types)->not->toContain('Service')->not->toContain('BreadcrumbList');
+    }
+    foreach (['/uslugi', '/galeria'] as $path) {
+        $types = array_column(ldBlocks($this->get(CANON.$path)->getContent())[0]['@graph'], '@type');
+        expect($types)->not->toContain('Service')->toContain('BreadcrumbList');
     }
 });
 
@@ -183,7 +187,7 @@ it('serves a sitemap with exactly the canonical public pages and no lastmod', fu
     $locs = array_map(fn ($u) => (string) $u->loc, iterator_to_array($xml->url, false));
 
     $expected = array_map(fn ($p) => CANON.$p, allPaths());
-    expect($locs)->toEqualCanonicalizing($expected)->and($locs)->toHaveCount(12)->and(array_unique($locs))->toHaveCount(12);
+    expect($locs)->toEqualCanonicalizing($expected)->and($locs)->toHaveCount(13)->and(array_unique($locs))->toHaveCount(13);
 
     foreach ($locs as $loc) {
         expect($loc)->not->toContain('?');
