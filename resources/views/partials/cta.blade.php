@@ -7,7 +7,7 @@
                 @include('partials.icon', ['name' => 'phone', 'class' => 'h-5 w-5'])
                 {{ config('site.phone') }}
             </a>
-            <a href="{{ route('contact') }}" class="btn btn-outline-light">Изпратете запитване</a>
+            <a href="{{ $contactUrl ?? route('contact') }}" class="btn btn-outline-light">Изпратете запитване</a>
         </div>
     </div>
 </section>

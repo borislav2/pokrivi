@@ -25,7 +25,7 @@
                     <h1 class="mt-5 text-4xl font-extrabold tracking-tight md:text-5xl">{{ $service['title'] }}</h1>
                     <p class="mt-5 text-lg leading-relaxed text-ink-soft">{{ $service['description'] }}</p>
                     <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                        <a href="{{ route('contact') }}" class="btn btn-brand">Заявете оферта</a>
+                        <a href="{{ route('contact', ['usluga' => $slug]) }}#inquiry" class="btn btn-brand">Заявете оглед</a>
                         <a href="tel:{{ config('site.phone_href') }}" class="btn btn-outline">
                             @include('partials.icon', ['name' => 'phone', 'class' => 'h-5 w-5'])
                             {{ config('site.phone') }}
@@ -91,5 +91,5 @@
         </div>
     </section>
 
-    @include('partials.cta', ['title' => 'Искате оферта за '.mb_strtolower($service['title']).'?'])
+    @include('partials.cta', ['title' => 'Искате оферта за '.mb_strtolower($service['title']).'?', 'contactUrl' => route('contact', ['usluga' => $slug]).'#inquiry'])
 @endsection

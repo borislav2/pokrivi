@@ -1,0 +1,99 @@
+# Example production virtual hosts for Apache 2.4 (AlmaLinux).
+# NOT applied to any server. Adapt paths/certificates, test with `apachectl configtest`.
+#
+# Why this file exists: public/.htaccess already contains the same 301 rules, but
+# it only works when AllowOverride includes FileInfo (it does on the current
+# server: the existing trailing-slash redirect comes from .htaccess). Putting the
+# rules in the vhost is faster and does not depend on that setting. Keep both in
+# sync; the rules are idempotent (same targets), so running both is harmless.
+#
+# Canonical origin: https://pokrivi-burgas.eu
+# Required modules: mod_rewrite, mod_ssl.
+
+# --- 1) Plain HTTP for all four names: one hop straight to the canonical URL ---
+<VirtualHost *:80>
+    ServerName pokrivi-burgas.eu
+    ServerAlias www.pokrivi-burgas.eu pokrivi.online www.pokrivi.online
+
+    RewriteEngine On
+    # Keep certbot HTTP-01 challenges working.
+    RewriteCond %{REQUEST_URI} ^/\.well-known/acme-challenge/ [NC]
+    RewriteRule ^ - [L]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^/za-nas/*$ https://pokrivi-burgas.eu/about [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^/kontakti/*$ https://pokrivi-burgas.eu/contact [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^/uslugi/iglyazhdane-na-konstrukcii/*$ https://pokrivi-burgas.eu/uslugi/izgrajdane-na-konstrukcii [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s/index\.php(?:/([^\s?]*?)/*)?(?:\?\S*)?\sHTTP/
+    RewriteRule ^ https://pokrivi-burgas.eu/%1 [R=301,L,NE]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^/(.+?)/+$ https://pokrivi-burgas.eu/$1 [R=301,L]
+    RewriteRule ^/(.*)$ https://pokrivi-burgas.eu/$1 [R=301,L]
+</VirtualHost>
+
+# --- 2) HTTPS for the NON-canonical names (needs a certificate that covers them) ---
+<VirtualHost *:443>
+    ServerName www.pokrivi-burgas.eu
+    ServerAlias pokrivi.online www.pokrivi.online
+
+    SSLEngine on
+    SSLCertificateFile    /etc/letsencrypt/live/pokrivi-burgas.eu/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/pokrivi-burgas.eu/privkey.pem
+    # ^ must contain all four names (certbot --expand -d ... for every name).
+
+    RewriteEngine On
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^/za-nas/*$ https://pokrivi-burgas.eu/about [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^/kontakti/*$ https://pokrivi-burgas.eu/contact [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^/uslugi/iglyazhdane-na-konstrukcii/*$ https://pokrivi-burgas.eu/uslugi/izgrajdane-na-konstrukcii [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s/index\.php(?:/([^\s?]*?)/*)?(?:\?\S*)?\sHTTP/
+    RewriteRule ^ https://pokrivi-burgas.eu/%1 [R=301,L,NE]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^/(.+?)/+$ https://pokrivi-burgas.eu/$1 [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^/(.*)$ https://pokrivi-burgas.eu/$1 [R=301,L]
+    # Non-GET requests (e.g. POST) are intentionally not redirected: a 301 would
+    # turn them into GETs. Point DocumentRoot at the app so they still work.
+    DocumentRoot /var/www/pokrivi/public
+    <Directory /var/www/pokrivi/public>
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+
+# --- 3) The canonical site ---
+<VirtualHost *:443>
+    ServerName pokrivi-burgas.eu
+
+    SSLEngine on
+    SSLCertificateFile    /etc/letsencrypt/live/pokrivi-burgas.eu/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/pokrivi-burgas.eu/privkey.pem
+
+    DocumentRoot /var/www/pokrivi/public
+    <Directory /var/www/pokrivi/public>
+        # FileInfo is required for public/.htaccess (front controller + redirects).
+        AllowOverride All
+        Options -Indexes
+        Require all granted
+    </Directory>
+
+    # Recommended: compression and long cache for fingerprinted assets.
+    <IfModule mod_deflate.c>
+        AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml application/xml
+    </IfModule>
+    <IfModule mod_headers.c>
+        <LocationMatch "^/build/assets/">
+            Header set Cache-Control "public, max-age=31536000, immutable"
+        </LocationMatch>
+    </IfModule>
+
+    # Photos uploaded through the inquiry form must never be served from a web path.
+    # They live in storage/app/private (outside DocumentRoot). Nothing to configure,
+    # do NOT symlink storage/app/private into public/.
+</VirtualHost>

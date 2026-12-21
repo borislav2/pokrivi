@@ -3,6 +3,11 @@
 @section('title', 'Контакти | Покривни услуги в Бургас')
 @section('meta_description', 'Свържете се с нас за безплатна консултация и оферта за покривни услуги, веранди, навеси, изолация и улуци в Бургас.')
 
+@php
+    // Preselect the service when arriving from a service page (?usluga=slug).
+    $prefill = array_key_exists((string) request('usluga'), config('site.services')) ? request('usluga') : null;
+@endphp
+
 @section('content')
     <section class="bg-sand px-4 py-14 sm:px-6 md:py-20 lg:px-8">
         <div class="mx-auto max-w-7xl">
@@ -40,56 +45,18 @@
                 </div>
             </div>
 
-            <div class="rounded-2xl border border-sand bg-white p-6 sm:p-8">
-                <h2 class="text-2xl font-extrabold">Изпратете запитване</h2>
-                <p class="mt-2 text-ink-soft">Попълнете формата и ще се отвори имейл със съобщението, готово за изпращане.</p>
-
-                <form id="contact-form" class="mt-8 space-y-5">
-                    <div class="grid gap-5 sm:grid-cols-2">
-                        <div>
-                            <label for="name" class="mb-2 block text-sm font-extrabold">Име *</label>
-                            <input id="name" name="name" type="text" required autocomplete="name" class="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3.5 outline-none transition focus:border-brand focus:bg-white">
-                        </div>
-                        <div>
-                            <label for="phone" class="mb-2 block text-sm font-extrabold">Телефон *</label>
-                            <input id="phone" name="phone" type="tel" required autocomplete="tel" class="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3.5 outline-none transition focus:border-brand focus:bg-white">
-                        </div>
+            @if (config('inquiries.enabled'))
+                <x-inquiry-form :service="$prefill" />
+            @else
+                <div class="rounded-2xl border border-sand bg-white p-6 sm:p-8">
+                    <h2 class="text-2xl font-extrabold">Заявете оглед на покрива</h2>
+                    <p class="mt-2 text-ink-soft">За безплатен оглед и оферта се обадете или пишете на имейл – ще ви отговорим възможно най-скоро.</p>
+                    <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                        <a href="tel:{{ config('site.phone_href') }}" class="btn btn-brand">{{ config('site.phone') }}</a>
+                        <a href="mailto:{{ config('site.email') }}" class="btn btn-outline">Пишете ни</a>
                     </div>
-
-                    <div>
-                        <label for="service" class="mb-2 block text-sm font-extrabold">Услуга *</label>
-                        <select id="service" name="service" required class="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3.5 outline-none transition focus:border-brand focus:bg-white">
-                            <option value="">Изберете услуга</option>
-                            @foreach (config('site.services') as $s)
-                                <option value="{{ $s['title'] }}">{{ $s['title'] }}</option>
-                            @endforeach
-                            <option value="Друго">Друго</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="message" class="mb-2 block text-sm font-extrabold">Съобщение</label>
-                        <textarea id="message" name="message" rows="5" placeholder="Опишете накратко какво ви трябва – вид сграда, размер, кога искате да започнем." class="w-full rounded-xl border border-ink/15 bg-cream px-4 py-3.5 outline-none transition focus:border-brand focus:bg-white"></textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-brand w-full !py-4 text-lg">Изпрати запитване</button>
-                    <p class="text-center text-sm text-ink-soft">Предпочитате разговор? Обадете се на <a href="tel:{{ config('site.phone_href') }}" class="font-extrabold text-brand">{{ config('site.phone') }}</a>.</p>
-                </form>
-            </div>
+                </div>
+            @endif
         </div>
     </section>
 @endsection
-
-@push('scripts')
-    <script>
-        document.getElementById('contact-form').addEventListener('submit', function (event) {
-            event.preventDefault();
-            var f = new FormData(this);
-            var subject = 'Запитване: ' + f.get('service');
-            var body = 'Име: ' + f.get('name') + '\nТелефон: ' + f.get('phone') + '\nУслуга: ' + f.get('service') +
-                '\n\n' + (f.get('message') || '');
-            window.location.href = 'mailto:{{ config('site.email') }}?subject=' + encodeURIComponent(subject) +
-                '&body=' + encodeURIComponent(body);
-        });
-    </script>
-@endpush
